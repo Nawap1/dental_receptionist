@@ -1,0 +1,24 @@
+[project]
+name = "clinicline-api"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi==0.141.1",
+    "google-auth==2.57.1",
+    "httpx==0.28.1",
+    "python-dotenv==1.2.3",
+    "pyyaml==6.0.3",
+    "requests==2.34.2",
+    "sqlalchemy==2.0.54",
+    "uvicorn[standard]==0.52.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["live_google: writes only to explicitly configured ClinicLine demo resources"]
