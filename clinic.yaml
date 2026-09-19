@@ -1,0 +1,15 @@
+name: Bright Smile Dental
+timezone: Asia/Kathmandu
+slot_minutes: 30
+hours:
+  monday: ["09:00", "17:00"]
+  tuesday: ["09:00", "17:00"]
+  wednesday: ["09:00", "17:00"]
+  thursday: ["09:00", "17:00"]
+  friday: ["09:00", "17:00"]
+faq:
+  hours: "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time."
+  address: "This is a portfolio demonstration, not a real dental clinic."
+  parking: "Parking information is not configured for this demo clinic."
+  insurance: "Insurance coverage must be confirmed by the clinic."
+  emergency: "If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback."

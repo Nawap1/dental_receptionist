@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.secrets/
+.data/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.db-*
+node_modules/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.DS_Store
