@@ -1,0 +1,29 @@
+$ next build
+   ▲ Next.js 15.5.25
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1652ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/2) ...
+ ✓ Generating static pages (2/2)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                    1.31 kB         125 kB
+├ ƒ /_not-found                            123 B         103 kB
+├ ƒ /callbacks                           3.37 kB         120 kB
+├ ƒ /calls                               1.71 kB         111 kB
+├ ƒ /calls/[id]                          1.71 kB         111 kB
+└ ƒ /test-call                            144 kB         268 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/0daeb73b-5ac3a9ac47ff6f60.js  54.2 kB
+  ├ chunks/380-615720009e8eae0e.js       46.4 kB
+  └ other shared chunks (total)          1.93 kB
+
+
+ƒ Middleware                             34.3 kB
+
+ƒ  (Dynamic)  server-rendered on demand
+

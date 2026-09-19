@@ -1,0 +1,18 @@
+$ playwright test
+
+Running 5 tests using 1 worker
+
+(node:8064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Real browser mic, received audio and finalized FAQ trace: 95cc33f1-c577-49fb-a3a3-89cd5e404308
+  ✓  1 tests/browser-call.spec.ts:11:5 › browser microphone carries the real FAQ through LiveKit, Azure and Luna (26.3s)
+(node:8086) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Real Google Sheet: synthetic callback marked done
+  ✓  2 tests/dashboard.spec.ts:10:5 › real appointments, trace detail, callback completion and all four pages (10.1s)
+Calendar-backed appointment appeared after 18 ms without reloading
+  ✓  3 tests/dashboard.spec.ts:72:5 › a real booking appears automatically within five seconds (5.7s)
+  ✓  4 tests/dashboard.spec.ts:96:5 › phone layout stays usable across all four pages (2.5s)
+  ✓  5 tests/dashboard.spec.ts:108:5 › the local dashboard rejects a remote Host header (11ms)
+
+  5 passed (46.5s)

@@ -1,0 +1,40 @@
+Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+Agent: Welcome back, Voice.
+Smoke check failed: TimeoutError
+{
+  "id": "d3f42a75-4a37-45b1-859d-bcd362e4aec0",
+  "outcome": "abandoned",
+  "turns": [
+    {
+      "id": "item_cf5f28af079b",
+      "at": "2026-09-19T05:14:04.540464Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 821.5374589999556,
+      "interrupted": false
+    },
+    {
+      "id": "item_fae0a789d4c4",
+      "at": "2026-09-19T05:14:11.864767Z",
+      "speaker": "assistant",
+      "text": "Welcome back, Voice.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 257.41183299987824,
+      "interrupted": false
+    }
+  ],
+  "metrics": [
+    {
+      "id": "greeting",
+      "at": "2026-09-19T05:14:04.540464Z",
+      "name": "greeting_latency_ms",
+      "value": 1048.5172271728516,
+      "turn_id": "item_cf5f28af079b"
+    }
+  ]
+}

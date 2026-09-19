@@ -1,0 +1,14 @@
+$ playwright test tests/dashboard.spec.ts
+
+Running 4 tests using 1 worker
+
+(node:8327) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Real Google Sheet: synthetic callback marked done
+  ✓  1 tests/dashboard.spec.ts:10:5 › real appointments, trace detail, callback completion and all four pages (9.0s)
+Calendar-backed appointment appeared after 18 ms without reloading
+  ✓  2 tests/dashboard.spec.ts:72:5 › a real booking appears automatically within five seconds (5.9s)
+  ✓  3 tests/dashboard.spec.ts:96:5 › phone layout stays usable across all four pages (1.2s)
+  ✓  4 tests/dashboard.spec.ts:108:5 › the local dashboard rejects a remote Host header (8ms)
+
+  4 passed (17.6s)

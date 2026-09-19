@@ -1,0 +1,23 @@
+{
+  "completed_calls": 20,
+  "legacy_interruption_samples_excluded": 3,
+  "interruption_method": "audio_sink_playout; historical unlabelled samples retained in traces",
+  "measurements": {
+    "stt_latency_ms": {
+      "samples": 27,
+      "median_ms": 487.3950481414795
+    },
+    "llm_ttft_ms": {
+      "samples": 15,
+      "median_ms": 1186.3841660006074
+    },
+    "tts_first_audio_ms": {
+      "samples": 58,
+      "median_ms": 255.184562499835
+    },
+    "interruption_stop_ms": {
+      "samples": 1,
+      "median_ms": 114.30501937866211
+    }
+  }
+}

@@ -1,0 +1,96 @@
+$ playwright test
+
+Running 4 tests using 1 worker
+
+(node:7671) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser-call.spec.ts:11:5 › browser microphone carries the real FAQ through LiveKit, Azure and Luna (34.6s)
+(node:7708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Real Google Sheet: synthetic callback marked done
+  ✘  2 tests/dashboard.spec.ts:10:5 › real appointments, trace detail, callback completion and all four pages (10.7s)
+(node:7736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Calendar-backed appointment appeared after 2849 ms without reloading
+  ✓  3 tests/dashboard.spec.ts:67:5 › a real booking appears automatically within five seconds (9.0s)
+  ✓  4 tests/dashboard.spec.ts:91:5 › phone layout stays usable across all four pages (2.0s)
+
+
+  1) tests/browser-call.spec.ts:11:5 › browser microphone carries the real FAQ through LiveKit, Azure and Luna 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Call ended"
+    Received: "Speaking"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 10000ms
+      - waiting for getByRole('status')
+        4 × locator resolved to <h2 role="status" aria-live="polite">Connecting…</h2>
+          - unexpected value "Connecting…"
+        - locator resolved to <h2 role="status" aria-live="polite">Getting ready…</h2>
+        - unexpected value "Getting ready…"
+        - locator resolved to <h2 role="status" aria-live="polite">Listening</h2>
+        - unexpected value "Listening"
+        13 × locator resolved to <h2 role="status" aria-live="polite">Speaking</h2>
+           - unexpected value "Speaking"
+        - locator resolved to <h2 role="status" aria-live="polite">Listening</h2>
+        - unexpected value "Listening"
+        4 × locator resolved to <h2 role="status" aria-live="polite">Speaking</h2>
+          - unexpected value "Speaking"
+
+
+      42 |   await expect(page.getByRole("status")).toHaveText("Listening", { timeout: 15_000 });
+      43 |   await page.getByRole("button", { name: "End call", exact: true }).click();
+    > 44 |   await expect(page.getByRole("status")).toHaveText("Call ended");
+         |                                          ^
+      45 |   await expect(page.locator("audio")).toHaveCount(0);
+      46 |   let call: { id: string; outcome: string; source: string; caller_phone: string; started_at: string; ended_at: string } | undefined;
+      47 |   await expect.poll(async () => {
+        at /Users/nawap/Desktop/Projects/dental_receptionist/web/tests/browser-call.spec.ts:44:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/browser-call-browser-micro-14d89-ough-LiveKit-Azure-and-Luna/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/browser-call-browser-micro-14d89-ough-LiveKit-Azure-and-Luna/error-context.md
+
+  2) tests/dashboard.spec.ts:10:5 › real appointments, trace detail, callback completion and all four pages 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "country code"
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <div role="alert" data-slot="alert" class="group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-4 bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current">…</div> aka getByText('Call needs attentionEnter a')
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__">Test call · ClinicLine</div> aka getByText('Test call · ClinicLine')
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 10000ms
+      - waiting for getByRole('alert')
+        2 × locator resolved to <div role="alert" aria-live="assertive" id="__next-route-announcer__">Test call · ClinicLine</div>
+          - unexpected value "Test call · ClinicLine"
+
+
+      61 |   // Bypass the native constraint once to exercise the server's validation too.
+      62 |   await page.getByLabel("Caller phone number").evaluate(input => input.removeAttribute("pattern"));
+    > 63 |   await page.getByRole("button", { name: "Start call", exact: true }).click();
+         |                                         ^
+      64 |   await expect(page.getByRole("alert")).toContainText("country code");
+      65 |   expect(errors).toEqual([]);
+      66 | });
+        at /Users/nawap/Desktop/Projects/dental_receptionist/web/tests/dashboard.spec.ts:63:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/dashboard-real-appointment-015c1-mpletion-and-all-four-pages/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/dashboard-real-appointment-015c1-mpletion-and-all-four-pages/error-context.md
+
+  2 failed
+    tests/browser-call.spec.ts:11:5 › browser microphone carries the real FAQ through LiveKit, Azure and Luna 
+    tests/dashboard.spec.ts:10:5 › real appointments, trace detail, callback completion and all four pages 
+  2 passed (59.3s)
+[ELIFECYCLE] Test failed. See above for more details.

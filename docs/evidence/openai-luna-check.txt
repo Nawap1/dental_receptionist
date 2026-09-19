@@ -1,0 +1,12 @@
+2026-09-19
+Local OpenAI key present; model-list HTTP 200 includes gpt-5.6-luna.
+Real Chat Completions request: model=gpt-5.6-luna, reasoning_effort=none,
+max_completion_tokens=32, store=false.
+Response model: gpt-5.6-luna
+Response text: ClinicLine ready
+Usage: 13 prompt tokens, 6 completion tokens, 0 reasoning tokens, 19 total.
+Worker default, ignored local .env and .env.example now select gpt-5.6-luna.
+Official model reference: https://developers.openai.com/api/docs/models/gpt-5.6-luna
+Agent tests: 1 passed, 1 opt-in local transport test skipped.
+Secret scan across nonignored repository files passed; .env permissions 0600.
+Full FAQ WAV result is in faq-smoke-check.txt; all-call medians are in voice-metrics.txt.

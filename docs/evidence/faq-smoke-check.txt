@@ -1,0 +1,42 @@
+{
+  "call_id": "028b0b87-f32b-4530-9274-91f9914c8ebe",
+  "source": "browser",
+  "outcome": "faq-only",
+  "turns": [
+    {
+      "id": "item_47571ad6297a",
+      "at": "2026-09-19T04:52:18.339345Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 552.528041999949,
+      "interrupted": false
+    },
+    {
+      "id": "item_83ab7b4dc5f9",
+      "at": "2026-09-19T04:52:26.804444Z",
+      "speaker": "user",
+      "text": "What are your hours?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 411.8311405181885,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_c1cea19407cf",
+      "at": "2026-09-19T04:52:26.833376Z",
+      "speaker": "assistant",
+      "text": "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": 2311.714000000052,
+      "tts_first_audio_ms": 199.80166599998483,
+      "interrupted": false
+    }
+  ],
+  "audio_bytes_received": 864960
+}
+FAQ WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav

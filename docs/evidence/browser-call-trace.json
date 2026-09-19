@@ -1,0 +1,85 @@
+{
+  "source": "browser",
+  "caller_phone": "+15555550101",
+  "started_at": "2026-09-19T05:53:35.250110Z",
+  "ended_at": "2026-09-19T05:53:59.935376Z",
+  "outcome": "faq-only",
+  "estimated_cost_usd": 0.0001796,
+  "usage": {
+    "llm_input_tokens": 682,
+    "llm_output_tokens": 36,
+    "tts_characters": 181,
+    "stt_audio_seconds": 20.094000000000005
+  },
+  "id": "95cc33f1-c577-49fb-a3a3-89cd5e404308",
+  "revision": 2,
+  "turns": [
+    {
+      "id": "item_cbe59680f378",
+      "at": "2026-09-19T05:53:35.995963Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 490.8785839998018,
+      "interrupted": false
+    },
+    {
+      "id": "item_32681ff117eb",
+      "at": "2026-09-19T05:53:43.357772Z",
+      "speaker": "assistant",
+      "text": "Welcome back, Voice.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 254.90349999927275,
+      "interrupted": false
+    },
+    {
+      "id": "item_e7528545189f",
+      "at": "2026-09-19T05:53:48.756165Z",
+      "speaker": "user",
+      "text": "What are your hours?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 491.10984802246094,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_3029740fb632",
+      "at": "2026-09-19T05:53:51.373728Z",
+      "speaker": "assistant",
+      "text": "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": 1186.3841660006074,
+      "tts_first_audio_ms": 148.37904200066987,
+      "interrupted": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "id": "03b529f3-fdb8-4b58-85f4-fe1f16e43866",
+      "at": "2026-09-19T05:53:42.458730Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550101"
+      },
+      "duration_ms": 642.6360840005145,
+      "status": "ok"
+    }
+  ],
+  "handoffs": [],
+  "metrics": [
+    {
+      "id": "greeting",
+      "at": "2026-09-19T05:53:35.995963Z",
+      "name": "greeting_latency_ms",
+      "value": 745.8529472351074,
+      "turn_id": "item_cbe59680f378",
+      "method": null
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+Agent: Thanks for calling Bright Smile
+Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
+Smoke check failed: Measured interruption exceeds the 300 ms target
+{
+  "received_audio_cutoff_ms": 304.6240419998867,
+  "trace_cutoffs": [
+    {
+      "id": "cut-item_f1211ed369e2",
+      "at": "2026-09-19T05:16:54.697075Z",
+      "name": "interruption_stop_ms",
+      "value": 1578.3395767211914,
+      "turn_id": "item_f1211ed369e2"
+    }
+  ],
+  "interrupted_turns": [
+    {
+      "id": "item_f1211ed369e2",
+      "at": "2026-09-19T05:16:52.209528Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 555.9176249998927,
+      "interrupted": true
+    }
+  ]
+}

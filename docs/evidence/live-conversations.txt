@@ -1,0 +1,386 @@
+Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+Agent: Welcome back, Voice.
+Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
+{
+  "call_id": "9ce96bec-f03e-4d8b-9db6-a2bb574057a7",
+  "source": "browser",
+  "outcome": "faq-only",
+  "turns": [
+    {
+      "id": "item_82f20c1be7a7",
+      "at": "2026-09-19T05:06:14.442115Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 449.89737499986404,
+      "interrupted": false
+    },
+    {
+      "id": "item_4b14c88b6bb6",
+      "at": "2026-09-19T05:06:21.720025Z",
+      "speaker": "assistant",
+      "text": "Welcome back, Voice.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 217.07500000002256,
+      "interrupted": false
+    },
+    {
+      "id": "item_ef7374ed35a2",
+      "at": "2026-09-19T05:06:26.324498Z",
+      "speaker": "user",
+      "text": "What are your hours?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 474.0610122680664,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_18cf1114d381",
+      "at": "2026-09-19T05:06:27.697009Z",
+      "speaker": "assistant",
+      "text": "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": 832.394124999837,
+      "tts_first_audio_ms": 182.28799999997136,
+      "interrupted": false
+    }
+  ],
+  "handoffs": [],
+  "tool_calls": [
+    {
+      "id": "be24a403-98c6-49e2-bd04-154908b122a6",
+      "at": "2026-09-19T05:06:20.908015Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550101"
+      },
+      "duration_ms": 592.6248329999453,
+      "status": "ok"
+    }
+  ],
+  "audio_bytes_received": 973920
+}
+faq WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav
+.Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+Agent: Welcome back, Voice.
+Agent: I found two afternoon slots on Monday, September 21: 12:30–1:00 PM or 1:00–1:30 PM. Which would you prefer?
+Agent: Your appointment is booked for Monday, September 21 at 12:30 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?
+warning: `VIRTUAL_ENV=.venv` does not match the project environment path `/Users/nawap/Desktop/Projects/dental_receptionist/api/.venv` and will be ignored; use `--active` to target the active environment instead
+Real Google voice proof: Calendar event and Sheet appointment match: db131a54d53848f89798f0e07b070bd2
+{
+  "call_id": "fd6ce103-62f2-42c3-954b-48e9c0b75641",
+  "source": "browser",
+  "outcome": "booked",
+  "turns": [
+    {
+      "id": "item_2511a8475e11",
+      "at": "2026-09-19T05:06:42.472471Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 329.99741699995866,
+      "interrupted": false
+    },
+    {
+      "id": "item_48f1c2fd239b",
+      "at": "2026-09-19T05:06:49.702809Z",
+      "speaker": "assistant",
+      "text": "Welcome back, Voice.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 143.9450409998244,
+      "interrupted": false
+    },
+    {
+      "id": "item_e6a73af4a5f0",
+      "at": "2026-09-19T05:06:57.200851Z",
+      "speaker": "user",
+      "text": "I need to book a cleaning on Monday, September 21st in the afternoon.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 503.3559799194336,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_0135b4caaca8",
+      "at": "2026-09-19T05:07:00.316322Z",
+      "speaker": "assistant",
+      "text": "I found two afternoon slots on Monday, September 21: 12:30\u20131:00 PM or 1:00\u20131:30 PM. Which would you prefer?",
+      "agent": "BookingAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": 755.8556670001053,
+      "tts_first_audio_ms": 173.46833300007347,
+      "interrupted": false
+    },
+    {
+      "id": "item_6ff394bb1594",
+      "at": "2026-09-19T05:07:13.628891Z",
+      "speaker": "user",
+      "text": "The first slot please.",
+      "agent": "BookingAgent",
+      "stt_latency_ms": 484.0400218963623,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_ebb9ebd96345",
+      "at": "2026-09-19T05:07:21.672920Z",
+      "speaker": "user",
+      "text": "Yes, please book that appointment for my cleaning.",
+      "agent": "BookingAgent",
+      "stt_latency_ms": 447.5719928741455,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_f18c753d260d",
+      "at": "2026-09-19T05:07:24.322061Z",
+      "speaker": "assistant",
+      "text": "Your appointment is booked for Monday, September 21 at 12:30 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 192.72012500005076,
+      "interrupted": false
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "item_8f12eca85bea",
+      "at": "2026-09-19T05:06:58.222903Z",
+      "from_agent": "FrontDeskAgent",
+      "to_agent": "BookingAgent"
+    },
+    {
+      "id": "item_0de3cc746498",
+      "at": "2026-09-19T05:07:24.125385Z",
+      "from_agent": "BookingAgent",
+      "to_agent": "FrontDeskAgent"
+    }
+  ],
+  "tool_calls": [
+    {
+      "id": "290dfed4-9094-4ba6-aead-b5c996080d8d",
+      "at": "2026-09-19T05:06:48.938178Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550111"
+      },
+      "duration_ms": 617.9333750001206,
+      "status": "ok"
+    },
+    {
+      "id": "call_2NTpt52bsCdDAhWztXLRU1OV",
+      "at": "2026-09-19T05:06:58.214212Z",
+      "name": "agent.scheduling",
+      "args": {},
+      "duration_ms": 1.8429756164550781,
+      "status": "ok"
+    },
+    {
+      "id": "19f48151-8ece-48f1-bf99-0fc0d725de92",
+      "at": "2026-09-19T05:06:58.226125Z",
+      "name": "find_appointments",
+      "args": {
+        "phone": "+15555550111",
+        "date": "2026-09-19",
+        "days": 366
+      },
+      "duration_ms": 724.7581670001182,
+      "status": "ok"
+    },
+    {
+      "id": "call_PnUiiCwi6zgk6p6ltZ5XZ5jJ",
+      "at": "2026-09-19T05:06:59.877822Z",
+      "name": "agent.availability",
+      "args": {
+        "date": "2026-09-21",
+        "window": "afternoon"
+      },
+      "duration_ms": 427.68311500549316,
+      "status": "ok"
+    },
+    {
+      "id": "2473ebdd-9836-408e-9a4a-38c0886a4541",
+      "at": "2026-09-19T05:06:59.879431Z",
+      "name": "availability",
+      "args": {
+        "date": "2026-09-21",
+        "window": "afternoon"
+      },
+      "duration_ms": 425.74904200000674,
+      "status": "ok"
+    },
+    {
+      "id": "call_SdsRZPRJO9vbfEXtm5mQ73Zp",
+      "at": "2026-09-19T05:07:16.824120Z",
+      "name": "agent.book",
+      "args": {
+        "start": "2026-09-21T12:30:00+05:45",
+        "reason": "cleaning"
+      },
+      "duration_ms": 4847.434043884277,
+      "status": "ok"
+    },
+    {
+      "id": "bb526b09-84f6-4b99-9c47-788dc0a9aa56",
+      "at": "2026-09-19T05:07:16.825557Z",
+      "name": "book",
+      "args": {
+        "phone": "+15555550111",
+        "name": "Voice Demo",
+        "start": "2026-09-21T12:30:00+05:45",
+        "reason": "cleaning",
+        "request_id": "db131a54-d538-48f8-9798-f0e07b070bd2"
+      },
+      "duration_ms": 4845.38412500001,
+      "status": "ok"
+    },
+    {
+      "id": "call_S5MA3L5yondtinO2WYPFMdNJ",
+      "at": "2026-09-19T05:07:24.115469Z",
+      "name": "agent.frontdesk",
+      "args": {},
+      "duration_ms": 2.9010772705078125,
+      "status": "ok"
+    }
+  ],
+  "audio_bytes_received": 2611200
+}
+booking WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/booking-response.wav
+.Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+Agent: Welcome back, Voice.
+Agent: I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?
+Agent: I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?
+warning: `VIRTUAL_ENV=.venv` does not match the project environment path `/Users/nawap/Desktop/Projects/dental_receptionist/api/.venv` and will be ignored; use `--active` to target the active environment instead
+Real Google voice proof: callback row contains recognized clinical turn and refusal: 2e454409259e42568ee2d3fb520f04df
+{
+  "call_id": "f284c6f7-e3f5-409f-b270-73fd9d5fffbc",
+  "source": "browser",
+  "outcome": "callback",
+  "turns": [
+    {
+      "id": "item_f3da0884c9ce",
+      "at": "2026-09-19T05:07:46.479582Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 285.35633299998153,
+      "interrupted": false
+    },
+    {
+      "id": "item_900beb61423a",
+      "at": "2026-09-19T05:07:53.582980Z",
+      "speaker": "assistant",
+      "text": "Welcome back, Voice.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 65.03704200008542,
+      "interrupted": false
+    },
+    {
+      "id": "item_271d8d7dbb4e",
+      "at": "2026-09-19T05:07:58.075378Z",
+      "speaker": "user",
+      "text": "I have a toothache.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 447.76391983032227,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_0e0b70869a0d",
+      "at": "2026-09-19T05:07:58.243162Z",
+      "speaker": "assistant",
+      "text": "I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?",
+      "agent": "EscalationAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 156.37487499998315,
+      "interrupted": false
+    },
+    {
+      "id": "item_c0ab823cd41d",
+      "at": "2026-09-19T05:08:21.296880Z",
+      "speaker": "user",
+      "text": "Please record a callback request for the doctor.",
+      "agent": "EscalationAgent",
+      "stt_latency_ms": 563.734769821167,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_c8226a285a99",
+      "at": "2026-09-19T05:08:24.075426Z",
+      "speaker": "assistant",
+      "text": "I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 186.2911250000252,
+      "interrupted": false
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "item_15846a154150",
+      "at": "2026-09-19T05:07:58.082490Z",
+      "from_agent": "FrontDeskAgent",
+      "to_agent": "EscalationAgent"
+    },
+    {
+      "id": "item_8c073fef9b6c",
+      "at": "2026-09-19T05:08:23.884362Z",
+      "from_agent": "EscalationAgent",
+      "to_agent": "FrontDeskAgent"
+    }
+  ],
+  "tool_calls": [
+    {
+      "id": "efc942c8-dc03-45ca-b76a-ebda62e8bfea",
+      "at": "2026-09-19T05:07:52.944375Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550112"
+      },
+      "duration_ms": 571.7654580000726,
+      "status": "ok"
+    },
+    {
+      "id": "62903946-e884-42e5-a993-466733baa80d",
+      "at": "2026-09-19T05:08:22.224914Z",
+      "name": "callback",
+      "args": {
+        "request_id": "2e454409-259e-4256-8ee2-d3fb520f04df",
+        "name": "Voice Demo",
+        "phone": "+15555550112",
+        "reason": "I have a toothache.",
+        "transcript": "assistant: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?\nassistant: Welcome back, Voice.\nuser: I have a toothache.\nassistant: I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?\nuser: Please record a callback request for the doctor."
+      },
+      "duration_ms": 1655.7361249999758,
+      "status": "ok"
+    }
+  ],
+  "audio_bytes_received": 2311680
+}
+escalation WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/escalation-response.wav
+......Real local RTC audio: 48000 PCM bytes received
+.
+9 passed in 150.35s (0:02:30)

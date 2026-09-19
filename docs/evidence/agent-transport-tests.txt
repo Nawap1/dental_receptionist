@@ -1,0 +1,3 @@
+.Real local RTC audio: 48000 PCM bytes received
+.
+2 passed in 2.30s
