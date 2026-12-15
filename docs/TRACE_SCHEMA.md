@@ -12,7 +12,7 @@ The exact request schema is generated in FastAPI `/docs` from `api/traces.py`:
 
 | Record | Fields |
 | --- | --- |
-| Call | id, revision, source (`sip`/`browser`), caller_phone (E.164), started_at, ended_at, outcome, usage, estimated_cost_usd |
+| Call | id, revision, source (`sip`/`browser`), origin (`live`/`sample`/`simulated`), caller_phone (E.164), started_at, ended_at, outcome, usage, estimated_cost_usd |
 | Turn | id, at, speaker, text, agent, stt_latency_ms, llm_ttft_ms, tts_first_audio_ms, interrupted |
 | Tool | id, at, name, args, duration_ms, status (`ok`/`error`/`cancelled`) |
 | Handoff | id, at, from_agent, to_agent |
@@ -20,6 +20,10 @@ The exact request schema is generated in FastAPI `/docs` from `api/traces.py`:
 | Usage | llm_input_tokens, llm_output_tokens, tts_characters, stt_audio_seconds |
 
 Measurements are non-negative finite values in milliseconds. Missing turn measurements and cost are **null**, not zero. Usage counters start at zero. Estimated cost is supplied by the worker only when actual usage and applicable rates are available; it is not an invoice. Metric names are STT latency, LLM TTFT, TTS first audio, interruption stop and greeting latency. Optional turn references must exist. All times require offsets, record timestamps must fall within the call, and each child collection requires unique IDs. Completed calls require an outcome and an end at or after the start. Unknown fields and invalid records return 422.
+
+`origin` says what the numbers mean. `live` calls used the real providers. `sample` calls are measured calls with names and dates replaced, shown only in demo mode. `simulated` calls used local stand-ins for speech and language. Rows saved before this field existed read as `live`. An API in demo mode rejects `live` traces and a live API rejects the other two (409), and `smoke_call.py --report` counts `live` only.
+
+A tool still running when the caller hangs up is saved as `cancelled`. If the API cannot accept a trace, the worker retries, then keeps a private copy in `.data/unsent-traces` (mode 600) and the call continues. A booking or callback that was saved stays the call's outcome even if the line fails afterwards.
 
 Allowed outcomes: booked, rescheduled, cancelled, callback, transferred, faq-only, failed, abandoned. These are stored observations; their presence alone does not prove telephony or downstream Google delivery.
 

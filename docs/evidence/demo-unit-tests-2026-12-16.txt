@@ -1,0 +1,22 @@
+== agent
+........ssss............................s........                        [100%]
+=============================== warnings summary ===============================
+tests/test_worker.py::test_trace_api_outage_at_pickup_still_answers_and_delivers_the_final_trace
+  agent/providers.py:6: DeprecationWarning: `livekit.plugins.turn_detector` is deprecated and will be removed in a future release. Use `livekit.agents.inference.TurnDetector` instead.
+    from livekit.plugins.turn_detector.english import EnglishModel
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+44 passed, 5 skipped, 1 warning in 4.30s
+== api
+...........................................................s..           [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  api/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv/lib/python3.13/site-packages/starlette/testclient.py:53
+  api/.venv/lib/python3.13/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+61 passed, 1 skipped, 2 warnings in 6.92s

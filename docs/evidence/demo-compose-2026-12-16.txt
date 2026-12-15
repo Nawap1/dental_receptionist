@@ -1,0 +1,50 @@
+Clean clone of e646752, no .env file. 2026-12-15T18:17:06Z
+ls: .env: No such file or directory
+SERVICE       STATUS
+agent         Up 3 seconds (healthy)
+api           Up 13 seconds (healthy)
+livekit       Up 8 seconds (healthy)
+livekit-sip   Up 4 seconds
+redis         Up 13 seconds (healthy)
+web           Up 10 seconds (healthy)
+
+faq: faq-only, 5 turns, 2 tool records, 0 handoffs, trace 86d304a1-4454-42cf-9a5e-69530da9d424
+  assistant Welcome back, Samuel. Thanks for calling Bright Smile [interrupted]
+  user      What are your hours?
+  assistant Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
+  user      That's all, thank you. Goodbye.
+  assistant Thank you for calling. Goodbye!
+  PASS outcome
+  PASS labelled simulated
+  PASS no cost
+  PASS no failed tool
+  PASS interruption measured
+
+booking: booked, 7 turns, 8 tool records, 2 handoffs, trace c0529eb6-486f-4ea4-bcbf-c0e60e6360ec
+  assistant Welcome back, Maya. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+  user      I'd like to book a cleaning on your next open afternoon.
+  assistant On Thursday, December 17, I have 12:00 PM or 12:30 PM. Which would you prefer?
+  user      The first one, please.
+  assistant Your appointment is booked for Thursday, December 17 at 12:00 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?
+  user      No, that's all. Goodbye.
+  assistant Thank you for calling. Goodbye!
+  PASS outcome
+  PASS labelled simulated
+  PASS no cost
+  PASS no failed tool
+  PASS one new appointment
+
+escalation: callback, 7 turns, 3 tool records, 2 handoffs, trace a9624a27-9827-4b53-9dd7-7617b3e0b2a1
+  assistant Welcome back, Elena. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+  user      My tooth has been hurting since yesterday.
+  assistant I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. A live transfer is not available for this demo. Would you like me to record a callback request for the doctor?
+  user      Yes, please ask the doctor to call me back.
+  assistant I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?
+  user      No, that's all. Goodbye.
+  assistant Thank you for calling. Goodbye!
+  PASS outcome
+  PASS labelled simulated
+  PASS no cost
+  PASS no failed tool
+  PASS one new callback
+exit 0

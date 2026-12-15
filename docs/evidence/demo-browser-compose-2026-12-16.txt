@@ -1,0 +1,23 @@
+
+Running 14 tests using 1 worker
+
+(node:30171) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/dashboard.spec.ts:9:5 › appointments, trace detail, callback completion and all four pages (953ms)
+Appointment appeared after 3340 ms without reloading
+  ✓   2 tests/dashboard.spec.ts:67:5 › a booking appears automatically within five seconds (3.5s)
+  ✓   3 tests/dashboard.spec.ts:87:5 › phone layout stays usable across every page (492ms)
+  ✓   4 tests/dashboard.spec.ts:104:5 › the local dashboard rejects a remote Host header (14ms)
+  ✓   5 tests/demo.spec.ts:13:5 › every page says it is a demo, and sample calls say where they came from (384ms)
+  ✓   6 tests/demo.spec.ts:25:5 › the interrupted FAQ call shows its measured stop time and the stage over target (163ms)
+  ✓   7 tests/demo.spec.ts:38:5 › latency figures use tabular numerals (170ms)
+  ✓   8 tests/demo.spec.ts:44:5 › a closed day explains itself and links to the next appointments (542ms)
+  ✓   9 tests/demo.spec.ts:57:5 › a slow page shows its skeleton, then the page (2.3s)
+  ✓  10 tests/demo.spec.ts:67:5 › simulated calls show the scenario and what is a stand-in (300ms)
+  -  11 tests/demo.spec.ts:82:5 › page screenshots
+  ✓  12 tests/simulated-call.spec.ts:19:5 › FAQ call: the caller talks over the greeting and the agent stops (11.1s)
+  ✓  13 tests/simulated-call.spec.ts:30:5 › booking call: the appointment reaches the calendar and Today (21.8s)
+  ✓  14 tests/simulated-call.spec.ts:47:5 › toothache call: no advice, one callback request in the queue (27.0s)
+
+  1 skipped
+  13 passed (1.2m)

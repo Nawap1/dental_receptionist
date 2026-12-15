@@ -100,6 +100,38 @@ Checkpoint 5 now passes as documented below.
 - The fresh first-name greeting took **2,846.09 ms**, still above both the 1.5-second behavior target and two-second recording target. Opening TTS first audio was **1,272.96 ms**, lookup **465.19 ms**, STT **440.25 ms**, and answer LLM first token **1,995.93 ms**. No latency fix is claimed.
 - The aggregate now contains **30 completed calls**: STT median **494.06 ms** (41 samples), LLM **1,186.38 ms** (23), TTS **257.41 ms** (83), and tagged sink interruption **114.16 ms** (4). LLM remains above target. The two new evidence files and both current worker logs contained no configured key/token/secret values; `.env` is mode 600.
 
-## Checkpoint 8: not started
+## Checkpoint 8: six-service Compose and $0 demo passed, recording not started — 2026-12-16
 
-The required verified phone call with caller ID is still missing. Full six-service Compose, clean-clone startup and the continuous recording follow that gate. The approved Cloud development route would establish cloud phone transport, not final self-hosted SIP reachability. Luna and the local-only application scope remain in force. See `../BRIEF.md` for the unchanged acceptance requirements.
+Scope for this pass: finish the application at $0, with local stand-ins wherever a paid service would block it. No number was rented, no account was changed, and no OpenAI or Azure request was made.
+
+**Bugs fixed, each with a regression test.** The first twelve tests failed before the fixes.
+
+- A refused or finished booking left its request open and blocked every later booking in the call.
+- A retry with different wording, or a new slot after an unknown result, could be refused forever. The agent now checks the calendar first.
+- Return to the front desk depended on the model calling a tool, and an abandoned booking returned in silence.
+- A slow patient lookup could speak over the next agent. A failed appointment lookup was presented as "no appointments".
+- A second clinical concern resent the first callback. The goodbye could be followed by another line.
+- SIP caller IDs without a plus sign were rejected.
+- Failed tools were traced as `ok`, and tools cut off by a hangup were missing.
+- A trace-store outage, a failed session start or a teardown error could lose the call or leave the caller in silence. A later line failure replaced a booked outcome.
+- Dates at the calendar limit returned HTTP 500. They now return 422.
+- Dashboard: route-level loading boundaries in Next 15.5.25 dropped some query-only navigations and stopped the automatic refresh. This was introduced and removed during this pass. The skeleton now follows link state, and tests cover both behaviours.
+
+**Results**
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Agent tests | 44 passed, 5 skipped (need providers or a local LiveKit server) | `demo-unit-tests-2026-12-16.txt` |
+| API tests | 61 passed, 1 skipped (live Google writes) | `demo-unit-tests-2026-12-16.txt` |
+| Six services from a clean clone with no `.env` | All started, five health checks passed (SIP has none) | `demo-compose-2026-12-16.txt` |
+| Three simulated SIP calls from that clone | 15 of 15 checks passed | `demo-compose-2026-12-16.txt` |
+| Dashboard build | Passed | `demo-dashboard-build-2026-12-16.txt` |
+| Browser tests, own demo servers | 10 passed, 5 skipped (need the full stack, a microphone call or the screenshot flag) | `demo-browser-tests-2026-12-16.txt` |
+| Browser tests against Compose, including calls placed from the page | 13 passed, 1 skipped (screenshot flag) | `demo-browser-compose-2026-12-16.txt` |
+| Real-provider override | Started; API read Google availability (16 slots), worker registered, no call placed | This entry |
+
+An earlier Compose browser run had 12 passed and 1 failed: the test opened the newest booked call, which was a simulated one with different headings. The test now selects a measured call. Browser tests used installed Chrome because the Playwright browser download was not made.
+
+Simulated calls prove local SIP, RTP, dispatch, agents, tools, interruption handling and traces. They do not measure speech recognition, the language model or provider latency, and they are not phone calls. The 30-call medians above are unchanged and were measured before these fixes.
+
+**Still missing:** a verified phone call with caller ID, a provider-backed voice call on the fixed code, and the continuous recording. See `../BRIEF.md` for the unchanged acceptance requirements.

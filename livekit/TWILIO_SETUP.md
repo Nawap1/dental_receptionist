@@ -1,5 +1,7 @@
 # Real phone-call gate
 
+> **December 2026:** nothing here has changed and no number was rented. The demo stack now places a simulated call over the local SIP service, with its own trunk, dispatch rule and caller ID. That proves the local SIP path. It is not a phone call.
+
 Status on 2026-09-22: **local SIP prepared; real phone call not verified**. No paid service or account upgrade is authorized.
 
 ## Twilio account result
@@ -35,7 +37,7 @@ For the Cloud FAQ check, use the same environment prefix with `uv run --project 
 
 ## Local SIP implementation and evidence
 
-- `docker compose up -d --wait` starts pinned LiveKit, SIP v1.15.0 and Redis images. SIP shares LiveKit's network namespace for Docker Desktop. All published ports bind to `127.0.0.1`; Redis is internal.
+- Compose starts pinned LiveKit, SIP v1.15.0 and Redis images. SIP shares LiveKit's network namespace for Docker Desktop. All published ports bind to `127.0.0.1`; Redis is internal.
 - A TCP SIP `OPTIONS` request returned `200 OK` with the matching call ID. Raw evidence: [sip-signaling-check.txt](../docs/evidence/sip-signaling-check.txt). This is signaling readiness, not a phone audio call.
 - The worker requires a real SIP participant kind before using `sip.phoneNumber`; ordinary browser attributes cannot create a SIP trace. Invalid caller IDs are rejected. An inbound trunk and dispatch rule are still required.
 - A fast patient lookup includes the first name in the opening greeting. After 600 ms the agent starts a generic greeting and finishes identification later. Cold provider latency can therefore prevent a first-utterance name greeting; that requirement still needs the actual phone check.
@@ -49,4 +51,4 @@ For the Cloud FAQ check, use the same environment prefix with `uv run --project 
 3. Inspect the provider's call receipt and the finalized SQLite trace, including actual SIP caller ID and `source=sip`. Do not synthesize this record by posting a test trace.
 4. Keep cloud transport proof separate from the final self-hosted route. [Self-hosted SIP](https://docs.livekit.io/transport/self-hosting/sip-server/) requires provider-reachable signaling and RTP; this loopback configuration is not Internet-reachable.
 
-The original strict build order still holds: full six-service Compose, clean-clone startup and continuous demo recording follow the real phone checkpoint. Current UI, browser audio and Google-backed booking/callback remain usable locally.
+The six-service Compose package is finished. The continuous recording still follows a real phone call.

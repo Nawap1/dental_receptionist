@@ -1,0 +1,33 @@
+[WebServer] INFO:     Started server process [31487]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8100 (Press CTRL+C to quit)
+[WebServer] (node:31558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+
+Running 15 tests using 1 worker
+
+(node:31591) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   1 tests/browser-call.spec.ts:11:5 › browser microphone carries the real FAQ through LiveKit, Azure and Luna
+(node:31607) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/dashboard.spec.ts:9:5 › appointments, trace detail, callback completion and all four pages (904ms)
+Appointment appeared after 3346 ms without reloading
+  ✓   3 tests/dashboard.spec.ts:67:5 › a booking appears automatically within five seconds (3.6s)
+  ✓   4 tests/dashboard.spec.ts:87:5 › phone layout stays usable across every page (502ms)
+  ✓   5 tests/dashboard.spec.ts:104:5 › the local dashboard rejects a remote Host header (11ms)
+  ✓   6 tests/demo.spec.ts:13:5 › every page says it is a demo, and sample calls say where they came from (457ms)
+  ✓   7 tests/demo.spec.ts:25:5 › the interrupted FAQ call shows its measured stop time and the stage over target (151ms)
+  ✓   8 tests/demo.spec.ts:38:5 › latency figures use tabular numerals (195ms)
+  ✓   9 tests/demo.spec.ts:44:5 › a closed day explains itself and links to the next appointments (654ms)
+  ✓  10 tests/demo.spec.ts:57:5 › a slow page shows its skeleton, then the page (2.3s)
+  ✓  11 tests/demo.spec.ts:67:5 › simulated calls show the scenario and what is a stand-in (218ms)
+  -  12 tests/demo.spec.ts:82:5 › page screenshots
+  -  13 tests/simulated-call.spec.ts:19:5 › FAQ call: the caller talks over the greeting and the agent stops
+  -  14 tests/simulated-call.spec.ts:30:5 › booking call: the appointment reaches the calendar and Today
+  -  15 tests/simulated-call.spec.ts:47:5 › toothache call: no advice, one callback request in the queue
+
+  5 skipped
+  10 passed (13.1s)
