@@ -58,6 +58,10 @@ def create_app(settings=None, clinic=None):
     async def database_error(_, exc):
         return JSONResponse(status_code=503, content={"detail": "Trace storage unavailable; retry the same revision"})
 
+    @app.exception_handler(OverflowError)
+    async def date_out_of_range(_, exc):
+        return JSONResponse(status_code=422, content={"detail": "Date is outside the supported range"})
+
     traces_router = APIRouter(prefix="/api/traces", tags=["traces"], dependencies=[Depends(authorized)])
 
     @traces_router.post("")

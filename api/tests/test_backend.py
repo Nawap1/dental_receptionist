@@ -269,3 +269,16 @@ def test_cancellation_recovers_when_sheet_fails_after_calendar_delete(setup):
     assert not store.events
     store.fail_mirror = False
     assert client.request("DELETE", path, json={"phone": body["phone"]}).json()["status"] == "cancelled"
+
+
+@pytest.mark.parametrize("path", ["/api/availability?date=9999-12-31", "/api/appointments?date=9999-12-01&days=366"])
+def test_dates_at_the_calendar_limit_are_rejected_not_crashed(setup, path):
+    client, _ = setup
+    assert client.get(path).status_code == 422
+
+
+def test_booking_at_the_calendar_limit_is_rejected_not_crashed(setup):
+    client, store = setup
+    for start in ("0001-01-01T00:00:00+14:00", "9999-12-31T23:30:00-12:00"):
+        assert client.post("/api/appointments", json=booking(start=start)).status_code == 422
+    assert not store.events and not store.tables["patients"]

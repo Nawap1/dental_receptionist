@@ -21,6 +21,8 @@ def caller_identity(participant):
     else:
         raise ValueError("Unsupported caller kind")
     phone = participant.attributes.get(attribute, "")
+    if source == "sip" and re.fullmatch(r"[1-9]\d{10,14}", phone):
+        phone = "+" + phone  # Some trunks drop the plus. Shorter national numbers stay rejected as ambiguous.
     if not PHONE.fullmatch(phone):
         raise ValueError("A valid caller phone number is required")
     return source, phone

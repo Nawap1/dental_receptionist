@@ -59,6 +59,8 @@ class Trace(Input):
     id: UUID
     revision: int = Field(ge=1)
     source: Literal["sip", "browser"]
+    # sample: adapted from a measured call for demo mode. simulated: local call with stand-in speech and language models.
+    origin: Literal["live", "sample", "simulated"] = "live"
     caller_phone: Phone
     started_at: AwareDatetime
     ended_at: AwareDatetime | None = None
@@ -120,7 +122,7 @@ class TraceStore:
         row = conn.execute(select(calls).where(calls.c.id == call_id)).mappings().first()
         if not row:
             raise HTTPException(404, "Call not found")
-        result = dict(row["payload"], id=row["id"], revision=row["revision"])
+        result = {"origin": "live", **row["payload"], "id": row["id"], "revision": row["revision"]}
         for name, table in children.items():
             result[name] = list(conn.execute(select(table.c.payload).where(table.c.call_id == call_id)
                                              .order_by(table.c.ordinal)).scalars())
@@ -160,7 +162,7 @@ class TraceStore:
                                 .limit(limit).offset(offset)).mappings()
             result = []
             for row in rows:
-                data = dict(row["payload"], id=row["id"], revision=row["revision"])
+                data = {"origin": "live", **row["payload"], "id": row["id"], "revision": row["revision"]}
                 trace = Trace.model_validate(data)
                 data["duration_seconds"] = (trace.ended_at - trace.started_at).total_seconds() if trace.ended_at else None
                 result.append(data)

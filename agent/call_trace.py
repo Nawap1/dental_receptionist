@@ -1,4 +1,5 @@
 """Map measured LiveKit history to the backend's call snapshot contract."""
+import ast
 from datetime import datetime, timezone
 import json
 import math
@@ -42,12 +43,19 @@ class ToolRecorder:
             started, record = self.pending.pop(update.call_id)
             status = "ok" if update.status == "done" else update.status
             try:
-                result = json.loads(update.message or "null")
+                # The SDK hands over str(result), which for a dict is Python syntax rather than JSON.
+                result = ast.literal_eval(update.message or "None")
                 if isinstance(result, dict) and result.get("ok") is False:
                     status = "error"
-            except ValueError:
-                pass
+            except (ValueError, SyntaxError):
+                pass  # Plain text results carry no success flag.
             self.records.append({**record, "duration_ms": max(0, (event.created_at - started) * 1000), "status": status})
+
+    def close(self, at):
+        """Record tools the hangup cut off, so an unfinished write is visible in the trace."""
+        for started, record in self.pending.values():
+            self.records.append({**record, "duration_ms": max(0, (at - started) * 1000), "status": "cancelled"})
+        self.pending.clear()
 
 
 def timestamp(value):

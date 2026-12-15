@@ -5,30 +5,21 @@ import httpx
 import pytest
 import yaml
 
+from fakes import Session, attach
+
 
 def test_returning_patient_name_is_in_the_first_greeting():
     from clinic_agents import CallState, FrontDeskAgent
     from smoke_call import ROOT
 
     async def run():
-        spoken = []
-        class Session:
-            def say(self, text):
-                spoken.append(text)
-                done = asyncio.get_running_loop().create_future()
-                done.set_result(None)
-                done.interrupted = False
-                return done
-        class AttachedFrontDesk(FrontDeskAgent):
-            @property
-            def session(self):
-                return Session()
+        session = Session()
         async with httpx.AsyncClient(base_url="http://test", transport=httpx.MockTransport(
                 lambda request: httpx.Response(200, json={"name": "Demo Patient"}))) as client:
             state = CallState(client, "+15555550101", yaml.safe_load((ROOT / "clinic.yaml").read_text()))
-            await AttachedFrontDesk(state).on_enter()
-            assert spoken[0].startswith("Welcome back, Demo.")
-            assert len(spoken) == 1 and len(state.tool_calls) == 1
+            await attach(FrontDeskAgent, state, session).on_enter()
+            assert session.spoken[0].startswith("Welcome back, Demo.")
+            assert len(session.spoken) == 1 and len(state.tool_calls) == 1
     asyncio.run(run())
 
 
@@ -48,12 +39,12 @@ def test_booking_retries_same_identity_and_never_claims_partial_success():
             state.name = "Demo Patient"
             slot = "2030-01-03T13:00:00+05:45"
             state.slots = [{"start": slot}]
-            agent = BookingAgent(state)
+            agent = attach(BookingAgent, state, Session())
             first = await agent.book(slot, "Cleaning")
             assert first["ok"] is False and first["calendar_committed"] is True
             assert state.outcome is None
             second = await agent.book(slot, "Cleaning")
-            assert second["ok"] is True and state.outcome == "booked"
+            assert second is None and state.outcome == "booked"
             assert sent[0] == sent[1]
             assert [t["status"] for t in state.tool_calls] == ["error", "ok"]
             rejected = await agent.book("2030-01-03T14:00:00+05:45", "Cleaning")
@@ -141,13 +132,13 @@ def test_changes_reject_unknown_events_and_keep_trusted_caller_phone():
             state = CallState(client, "+15555550111", yaml.safe_load((ROOT / "clinic.yaml").read_text()))
             state.appointments = [{"id": "owned"}]
             state.slots = [{"start": "2030-01-03T13:00:00+05:45"}]
-            agent = BookingAgent(state)
+            agent = attach(BookingAgent, state, Session())
             assert (await agent.modify("cancel", "other"))["ok"] is False
             assert (await agent.modify("reschedule", "owned", "2030-01-03T14:00:00+05:45"))["ok"] is False
             assert not requests
-            assert (await agent.modify("reschedule", "owned", state.slots[0]["start"]))["ok"] is True
+            assert (await agent.modify("reschedule", "owned", state.slots[0]["start"])) is None
             assert requests[-1].method == "PATCH" and state.outcome == "rescheduled"
-            assert (await agent.modify("cancel", "owned"))["ok"] is True
+            assert (await agent.modify("cancel", "owned")) is None
             assert requests[-1].method == "DELETE" and state.outcome == "cancelled"
             assert all(json.loads(r.content)["phone"] == state.phone for r in requests)
     asyncio.run(run())

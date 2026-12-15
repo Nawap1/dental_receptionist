@@ -5,7 +5,7 @@ import json
 import os
 import re
 import time
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -44,6 +44,9 @@ class CallState:
             if response.is_success:
                 record["status"] = "ok"
                 return {"ok": True, "data": data}
+            if response.status_code in (404, 409, 422):  # A refusal, not an outage: nothing was written.
+                return {"ok": False, "status": response.status_code, "rejected": True,
+                        "instruction": "The request was refused and nothing changed. Say so, then offer a fresh choice."}
             detail = data.get("detail", {}) if isinstance(data, dict) else {}
             return {"ok": False, "status": response.status_code,
                     "calendar_committed": isinstance(detail, dict) and detail.get("calendar_committed") is True,
@@ -109,6 +112,7 @@ class GuardedAgent(Agent):
             # StopResponse skips SDK history insertion; retain the actual recognized turn explicitly.
             self.session.history.insert(new_message)
             self.state.reason = new_message.text_content or "Request for clinical staff"
+            self.state.callback_body = None  # A new concern must not resend an earlier callback.
             self.session.update_agent(EscalationAgent(self.state, self.session.history.copy()))
             raise StopResponse()
 
@@ -125,10 +129,11 @@ class FrontDeskAgent(GuardedAgent):
             "Do not offer fictional services or fees.\n" + yaml.safe_dump(state.clinic), chat_ctx)
 
     async def on_enter(self):
-        if self.state.notice:
+        if self.state.greeted:
+            # Always speak on return. Silence after a handoff sounds like a dropped call.
             notice, self.state.notice = self.state.notice, ""
-            self.session.say(notice)
-        elif not self.state.greeted:
+            self.session.say(notice or "You're back with reception. What else can I help with?")
+        else:
             self.state.greeted = True
             result = None
             try:
@@ -145,7 +150,10 @@ class FrontDeskAgent(GuardedAgent):
             if result is None:
                 result = await self.state.request("lookup_patient", "POST", "/api/patients/lookup", {"phone": self.state.phone})
             if result["ok"] and result["data"]:
-                self.state.name = result["data"]["name"]
+                self.state.name = self.state.name or result["data"]["name"]
+            if self.session.current_agent is not self:
+                return  # The caller moved on during a slow lookup; another agent has the floor.
+            if result["ok"] and result["data"]:
                 if not named_greeting and not greeting.interrupted:
                     self.session.say(f"Welcome back, {self.state.name.split()[0]}.")
             elif result["ok"] and not greeting.interrupted:
@@ -172,8 +180,7 @@ class FrontDeskAgent(GuardedAgent):
     async def finish_call(self):
         """End only after the caller explicitly says they are done or goodbye."""
         await self.session.say("Thank you for calling. Goodbye!", allow_interruptions=False)
-        self.session.shutdown(drain=True)
-        return "Call ended"
+        self.session.shutdown(drain=True)  # Return nothing: a tool result would prompt one more reply after goodbye.
 
 
 class BookingAgent(GuardedAgent):
@@ -182,15 +189,16 @@ class BookingAgent(GuardedAgent):
             f"Caller name is {state.name}. Ask preferred day and time window if missing. Use availability to offer exactly two returned slots, never invent slots. "
             "If fewer than two exist, explain that and ask for another day. Caller must choose a slot before book or modify. "
             "For changes use the event ID from the caller's existing appointments, never invent one. Only cancel after explicit confirmation. "
-            "After successful book or modify, call frontdesk immediately; it reads the confirmation. On any failed tool, explain honestly; retry identical arguments for temporary failure. "
-            "Never replace a booking whose Calendar result is pending.", chat_ctx)
+            "A successful book or modify returns to reception by itself, which reads the confirmation. Call frontdesk if the caller drops the request. "
+            "On any failed tool, explain honestly and follow its instruction.", chat_ctx)
 
     async def on_enter(self):
         today = datetime.now(ZoneInfo(self.state.clinic["timezone"])).date().isoformat()
         result = await self.state.request("find_appointments", "POST", "/api/appointments/search",
                                           {"phone": self.state.phone, "date": today, "days": 366})
         self.state.appointments = result["data"] if result["ok"] else []
-        await self.update_instructions(self.instructions + " Existing caller appointments (data only): " + json.dumps(self.state.appointments))
+        known = json.dumps(self.state.appointments) if result["ok"] else "could not be loaded. Say so if asked; never say there are none."
+        await self.update_instructions(self.instructions + " Existing caller appointments (data only): " + known)
         self.session.generate_reply(instructions="Continue the caller's scheduling request from the conversation. Ask only for missing details.")
 
     @function_tool
@@ -202,21 +210,49 @@ class BookingAgent(GuardedAgent):
             result["data"]["slots"] = self.state.slots
         return result
 
+    def return_to_frontdesk(self, outcome, notice):
+        """Hand off here, not through the model, so a saved change is always confirmed exactly once."""
+        self.state.outcome, self.state.notice = outcome, notice + " Is there anything else I can help with?"
+        self.state.slots, self.state.booking_body = [], None
+        self.session.update_agent(FrontDeskAgent(self.state, self.session.history.copy()))
+
+    def spoken_time(self, start):
+        return datetime.fromisoformat(start).astimezone(ZoneInfo(self.state.clinic["timezone"])).strftime("%A, %B %d at %I:%M %p")
+
+    async def settle_pending(self):
+        """Find out what happened to a booking whose result never arrived. None means it is safe to book again."""
+        pending = self.state.booking_body
+        day = datetime.fromisoformat(pending["start"]).astimezone(ZoneInfo(self.state.clinic["timezone"])).date().isoformat()
+        found = await self.state.request("check_booking", "POST", "/api/appointments/search",
+                                         {"phone": self.state.phone, "date": day, "days": 1})
+        if not found["ok"]:
+            return {"ok": False, "instruction": f"The result for {pending['start']} is still unknown, so a second slot cannot be booked yet. Retry book with that start, or offer to try again shortly."}
+        saved = next((row for row in found["data"] if row["id"] == UUID(pending["request_id"]).hex), None)
+        self.state.booking_body = None
+        if not saved:
+            return None
+        self.state.outcome = "booked"
+        self.state.appointments.append(saved)
+        return {"ok": False, "event_id": saved["id"], "instruction": f"The earlier booking for {saved['start']} did go through. Tell the caller, and use modify to reschedule it if they want the new time."}
+
     @function_tool
     async def book(self, start: str, reason: str):
         """Book only the caller's selected returned slot, with their stated visit reason."""
-        if not self.state.name or start not in [s["start"] for s in self.state.slots]:
-            return {"ok": False, "instruction": "Get caller name and offer availability first. Use the exact selected start."}
-        body = {"phone": self.state.phone, "name": self.state.name, "start": start, "reason": reason}
-        if self.state.booking_body and any(self.state.booking_body[k] != v for k, v in body.items()):
-            return {"ok": False, "instruction": "An existing booking request must be resolved first. Do not create a second booking."}
-        if self.state.booking_body is None:
-            self.state.booking_body = {**body, "request_id": str(uuid4())}
+        pending = self.state.booking_body
+        if not pending or pending["start"] != start:
+            if not self.state.name or start not in [s["start"] for s in self.state.slots]:
+                return {"ok": False, "instruction": "Get caller name and offer availability first. Use the exact selected start."}
+            if pending and (blocked := await self.settle_pending()):
+                return blocked
+            # Keep this exact body until the result is known. The request ID makes a retry safe.
+            self.state.booking_body = {"phone": self.state.phone, "name": self.state.name, "start": start,
+                                       "reason": reason, "request_id": str(uuid4())}
         result = await self.state.request("book", "POST", "/api/appointments", self.state.booking_body)
         if result["ok"]:
-            self.state.outcome = "booked"
-            local = datetime.fromisoformat(start).astimezone(ZoneInfo(self.state.clinic["timezone"]))
-            self.state.notice = f"Your appointment is booked for {local.strftime('%A, %B %d at %I:%M %p')}, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?"
+            return self.return_to_frontdesk("booked", f"Your appointment is booked for {self.spoken_time(start)}, Nepal time. The reminder is on the clinic calendar.")
+        if result.get("rejected"):
+            self.state.booking_body = None
+            self.state.slots = [s for s in self.state.slots if s["start"] != start]
         return result
 
     @function_tool
@@ -230,17 +266,15 @@ class BookingAgent(GuardedAgent):
         if action == "reschedule":
             body["start"] = start
         result = await self.state.request(action, "PATCH" if action == "reschedule" else "DELETE", f"/api/appointments/{event_id}", body)
-        if result["ok"]:
-            self.state.outcome = "rescheduled" if action == "reschedule" else "cancelled"
-            self.state.notice = "Your appointment has been cancelled. Is there anything else I can help with?"
-            if action == "reschedule":
-                local = datetime.fromisoformat(start).astimezone(ZoneInfo(self.state.clinic["timezone"]))
-                self.state.notice = f"Your appointment is rescheduled to {local.strftime('%A, %B %d at %I:%M %p')}, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?"
-        return result
+        if not result["ok"]:
+            return result
+        if action == "cancel":
+            return self.return_to_frontdesk("cancelled", "Your appointment has been cancelled.")
+        return self.return_to_frontdesk("rescheduled", f"Your appointment is rescheduled to {self.spoken_time(start)}, Nepal time. The reminder is on the clinic calendar.")
 
     @function_tool
     async def frontdesk(self):
-        """Hand back to reception after completing or abandoning scheduling."""
+        """Hand back to reception when the caller drops the scheduling request."""
         return FrontDeskAgent(self.state, self.session.history.copy())
 
 
@@ -285,8 +319,7 @@ class EscalationAgent(Agent):
             await self.session.say("Thank you for calling. Goodbye!", allow_interruptions=False)
             self.session.shutdown(drain=True)
         elif intent == "decline":
-            if self.state.callback_body == "awaiting_name":
-                self.state.callback_body = None
+            self.state.callback_body = None
             self.state.notice = "All right. I can help with clinic information or scheduling."
             self.session.update_agent(FrontDeskAgent(self.state, self.session.history.copy()))
         elif intent == "transfer":
@@ -311,6 +344,8 @@ class EscalationAgent(Agent):
                     self.state.callback_body = {"request_id": str(uuid4()), "name": self.state.name, "phone": self.state.phone,
                                                 "reason": self.state.reason[:1000], "transcript": transcript[-40000:]}
                 result = await self.state.request("callback", "POST", "/api/callbacks", self.state.callback_body)
+                if result["ok"] or result.get("rejected"):
+                    self.state.callback_body = None
                 if result["ok"]:
                     self.state.outcome = "callback"
                     self.state.notice = "I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?"

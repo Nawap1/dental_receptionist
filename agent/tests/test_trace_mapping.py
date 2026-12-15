@@ -33,7 +33,7 @@ def test_tool_lifecycle_records_elapsed_time_and_semantic_failure():
     recorder = ToolRecorder()
     call = FunctionCall(call_id="call-1", name="book", arguments='{"start":"demo"}')
     recorder(ToolExecutionUpdatedEvent(created_at=101, update=ToolCallStarted(function_call=call)))
-    recorder(ToolExecutionUpdatedEvent(created_at=101.25, update=ToolCallEnded(id="call-1", call_id="call-1", status="done", message='{"ok":false}')))
+    recorder(ToolExecutionUpdatedEvent(created_at=101.25, update=ToolCallEnded(id="call-1", call_id="call-1", status="done", message=str({"ok": False, "status": 409}))))
     assert recorder.records[0]["duration_ms"] == 250
     assert recorder.records[0]["status"] == "error"
     assert recorder.records[0]["args"] == {"start": "demo"}
