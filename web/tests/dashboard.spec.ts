@@ -11,7 +11,7 @@ test("appointments, trace detail, callback completion and all four pages", async
   const appointments = await read(request, `appointments?date=${dayKey(new Date(), timezone)}&days=30`);
   expect(appointments.length).toBeGreaterThan(0);
   const appointment = appointments[0];
-  const call = (await read(request, "traces")).find((trace: { outcome: string }) => trace.outcome === "booked");
+  const call = (await read(request, "traces")).find((trace: { outcome: string; origin: string }) => trace.outcome === "booked" && trace.origin !== "simulated");
   expect(call).toBeTruthy();
   const callbackResponse = await request.post(`${api}/callbacks`, {
     headers, data: {
