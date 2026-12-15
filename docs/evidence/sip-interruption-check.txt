@@ -1,0 +1,120 @@
+Agent: Thanks for calling Bright Smile
+Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
+{
+  "received_audio_cutoff_ms": 245.8125410048524,
+  "trace_cutoffs": [
+    {
+      "id": "cut-item_15ba3e687285",
+      "at": "2026-09-19T14:27:05.299586Z",
+      "name": "interruption_stop_ms",
+      "value": 114.9139404296875,
+      "turn_id": "item_15ba3e687285",
+      "method": "audio_sink_playout"
+    }
+  ],
+  "interrupted_turns": [
+    {
+      "id": "item_15ba3e687285",
+      "at": "2026-09-19T14:27:04.260413Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 595.4099579976173,
+      "interrupted": true
+    }
+  ]
+}
+{
+  "call_id": "d544b6db-cf1d-472f-a84e-db51fdb99ebe",
+  "source": "browser",
+  "outcome": "faq-only",
+  "turns": [
+    {
+      "id": "item_15ba3e687285",
+      "at": "2026-09-19T14:27:04.260413Z",
+      "speaker": "assistant",
+      "text": "Thanks for calling Bright",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 595.4099579976173,
+      "interrupted": true
+    },
+    {
+      "id": "item_51496a00a7b1",
+      "at": "2026-09-19T14:27:06.711218Z",
+      "speaker": "user",
+      "text": "What are your hours?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 487.0281219482422,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_26275fa6ee71",
+      "at": "2026-09-19T14:27:07.716877Z",
+      "speaker": "assistant",
+      "text": "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": 1187.4398330037366,
+      "tts_first_audio_ms": 249.11674999748357,
+      "interrupted": false
+    }
+  ],
+  "handoffs": [],
+  "tool_calls": [
+    {
+      "id": "a6006b05-f676-4934-8f26-a7823009a915",
+      "at": "2026-09-19T14:27:03.057016Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550113"
+      },
+      "duration_ms": 601.0828750004293,
+      "status": "cancelled"
+    },
+    {
+      "id": "04eab508-e340-476f-8909-632986047331",
+      "at": "2026-09-19T14:27:05.302174Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550113"
+      },
+      "duration_ms": 450.04700000572484,
+      "status": "ok"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "greeting",
+      "at": "2026-09-19T14:27:04.260413Z",
+      "name": "greeting_latency_ms",
+      "value": 1449.436902999878,
+      "turn_id": "item_15ba3e687285",
+      "method": null
+    },
+    {
+      "id": "cut-item_15ba3e687285",
+      "at": "2026-09-19T14:27:05.299586Z",
+      "name": "interruption_stop_ms",
+      "value": 114.9139404296875,
+      "turn_id": "item_15ba3e687285",
+      "method": "audio_sink_playout"
+    }
+  ],
+  "usage": {
+    "llm_input_tokens": 656,
+    "llm_output_tokens": 36,
+    "tts_characters": 161,
+    "stt_audio_seconds": 10.014187500000002
+  },
+  "estimated_cost_usd": 0.00017439999999999998,
+  "audio_bytes_received": 558240
+}
+interruption WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/interruption-response.wav
+.
+1 passed in 17.33s

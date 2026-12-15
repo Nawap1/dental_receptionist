@@ -1,0 +1,46 @@
+{
+  "description": "Four direct Azure plugin TTS requests from this host, two cold connections and one reused request each. Diagnostic only; not caller-observed RTC latency.",
+  "region": "centralindia",
+  "samples": [
+    {
+      "connection": 1,
+      "request": "cold",
+      "first_pcm_ms": 1220.68,
+      "dns_ms": 220.85,
+      "tcp_tls_including_dns_ms": 371.15,
+      "response_headers_ms": 1220.39,
+      "connection_reused": false,
+      "pcm_bytes": 420000
+    },
+    {
+      "connection": 1,
+      "request": "reused",
+      "first_pcm_ms": 643.15,
+      "dns_ms": null,
+      "tcp_tls_including_dns_ms": null,
+      "response_headers_ms": 642.73,
+      "connection_reused": true,
+      "pcm_bytes": 420000
+    },
+    {
+      "connection": 2,
+      "request": "cold",
+      "first_pcm_ms": 308.37,
+      "dns_ms": 1.85,
+      "tcp_tls_including_dns_ms": 113.85,
+      "response_headers_ms": 308.25,
+      "connection_reused": false,
+      "pcm_bytes": 420000
+    },
+    {
+      "connection": 2,
+      "request": "reused",
+      "first_pcm_ms": 262.08,
+      "dns_ms": null,
+      "tcp_tls_including_dns_ms": null,
+      "response_headers_ms": 261.9,
+      "connection_reused": true,
+      "pcm_bytes": 420000
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "repair": "Restored only source from existing initial snapshot; all conversation data and measured timestamps retained. Original private recovery files kept.",
+  "recovered": [
+    {
+      "id": "162f0db6-2dcb-42c6-83b0-45b1d6c0e74c",
+      "outcome": "faq-only",
+      "source": "browser",
+      "turns": 3
+    },
+    {
+      "id": "9f95cd0b-23e3-41da-a6e0-7ace0a38d6f7",
+      "outcome": "callback",
+      "source": "browser",
+      "turns": 6
+    },
+    {
+      "id": "ad3ef65f-a2f6-4a05-bea3-aeeef8140ee4",
+      "outcome": "faq-only",
+      "source": "browser",
+      "turns": 4
+    }
+  ]
+}

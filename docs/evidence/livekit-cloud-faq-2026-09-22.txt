@@ -1,0 +1,74 @@
+Agent: Welcome back, Voice. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
+Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
+{
+  "call_id": "0470bd85-4eaf-425f-9df9-baabb6e0bc8b",
+  "source": "browser",
+  "outcome": "faq-only",
+  "turns": [
+    {
+      "id": "item_e2b053c000b9",
+      "at": "2026-09-22T04:58:44.428505Z",
+      "speaker": "assistant",
+      "text": "Welcome back, Voice. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": 1272.9601249884581,
+      "interrupted": false
+    },
+    {
+      "id": "item_038c6e209354",
+      "at": "2026-09-22T04:58:55.647000Z",
+      "speaker": "user",
+      "text": "What are your hours?",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": 440.2458667755127,
+      "llm_ttft_ms": null,
+      "tts_first_audio_ms": null,
+      "interrupted": false
+    },
+    {
+      "id": "item_beae4f939b5a",
+      "at": "2026-09-22T04:58:59.508407Z",
+      "speaker": "assistant",
+      "text": "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.",
+      "agent": "FrontDeskAgent",
+      "stt_latency_ms": null,
+      "llm_ttft_ms": 1995.929165990674,
+      "tts_first_audio_ms": 305.4759579972597,
+      "interrupted": false
+    }
+  ],
+  "handoffs": [],
+  "tool_calls": [
+    {
+      "id": "6b7b7d9f-b0b4-4f0f-a6e9-a057c0c56866",
+      "at": "2026-09-22T04:58:42.680339Z",
+      "name": "lookup_patient",
+      "args": {
+        "phone": "+15555550101"
+      },
+      "duration_ms": 465.18500000820495,
+      "status": "ok"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "greeting",
+      "at": "2026-09-22T04:58:44.428505Z",
+      "name": "greeting_latency_ms",
+      "value": 2846.0910320281982,
+      "turn_id": "item_e2b053c000b9",
+      "method": null
+    }
+  ],
+  "usage": {
+    "llm_input_tokens": 676,
+    "llm_output_tokens": 36,
+    "tts_characters": 181,
+    "stt_audio_seconds": 20.09400000000001
+  },
+  "estimated_cost_usd": 0.0001784,
+  "audio_bytes_received": 1122720
+}
+faq WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav

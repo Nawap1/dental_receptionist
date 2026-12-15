@@ -2,14 +2,14 @@
 
 A local voice receptionist portfolio demo for **Bright Smile Dental**, a fictional single-doctor clinic. The intended proof is real SIP audio, interruptions, agent handoffs, Google-backed scheduling, human escalation and measured call traces.
 
-**Build status: checkpoints 1–6 passed.** Real Google backend tests, durable SQLite traces and WAV FAQ/booking/callback/interruption conversations passed. Booking and callbacks have independent Google confirmation. Caller-side interruption is below 300 ms, with sink timing and actual usage-based cost estimates saved in traces. Median LLM first-token time remains above target. The four-page dashboard and real browser microphone call also pass. SIP, full Docker Compose and continuous recording remain unfinished. See [checkpoint evidence](docs/evidence/CHECKPOINTS.md) and the [original brief](docs/BRIEF.md).
+**Build status: checkpoints 1–6 passed; checkpoint 7 is partial.** Real Google state, durable traces, four WAV conversations and the browser dashboard are verified. Local SIP signaling, caller-ID handling and guarded transfer logic are ready, but no real phone call has been verified. Twilio requires a funded upgrade. The approved LiveKit Cloud Build account is created; its free-number banner conflicts with a paid rental confirmation, so no number was rented. Full six-service Compose and the continuous recording remain unfinished. See [checkpoint evidence](docs/evidence/CHECKPOINTS.md) and the [original brief](docs/BRIEF.md).
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    Phone[Verified phone] --> Twilio[Twilio trial SIP trunk]
-    Twilio --> SIP[Local LiveKit SIP]
+    Phone[Phone: awaiting a verified route] -.-> Provider[SIP provider: free number unresolved]
+    Provider -.-> SIP[Local LiveKit SIP]
     SIP --> LK[Local LiveKit server]
     Browser[Dashboard browser microphone] --> LK
     LK --> Front[FrontDeskAgent]
@@ -82,12 +82,12 @@ On 2026-09-19 the user supplied an OpenAI key locally and selected **GPT-5.6 Lun
 
 Azure Speech `clinicline-speech-nawap` was created with explicit approval in Central India on **Free F0**. Real TTS generated the synthetic FAQ WAV, and real STT recognized it. This validates Azure access, not the whole agent.
 
-The current Compose file runs **only local LiveKit transport**, bound to 127.0.0.1. API and worker still run in separate terminals. It is not the final six-service Compose deliverable.
+The current Compose file runs **LiveKit, LiveKit SIP and Redis**. Published ports are bound to 127.0.0.1; Redis has no host port. API, worker and dashboard still run on the host. This is not the final six-service Compose deliverable, and the loopback SIP service cannot receive an Internet phone call.
 
 ```sh
 uv sync --project agent --frozen
 uv run --directory agent python -m livekit.agents download-files
-docker compose up -d livekit
+docker compose up -d --wait
 # In one terminal, start the API using the backend command above.
 # In another, after configuring all provider keys:
 uv run --directory agent python worker.py dev
@@ -97,9 +97,9 @@ uv run --project agent python scripts/smoke_call.py
 uv run --project agent python scripts/smoke_call.py --report
 ```
 
-The smoke check publishes 16 kHz PCM into a real room, requires the expected transcript and outcome, captures received audio, then requires a finalized SQLite trace. Ordinary calls require complete playout; the interruption case requires a cut greeting and a correct answer to the overlapping question. Missing credentials, missing audio, missing final trace and zero report samples fail explicitly. The full suite passed **14 checks**, including four real WAV conversations and RTC transport. The latest interruption verification measured **270 ms at the caller**, **114 ms at the worker sink**, and an **835 ms greeting**. Current medians across 20 completed calls: STT **487 ms**, LLM first token **1,186 ms**, TTS first audio **255 ms**. LLM latency exceeds the 1,000 ms target. Classification adds separate routing delay. Historical diagnostic calls remain in SQLite; unlabelled interruption measurements are explicitly counted and excluded from the corrected sink-timing median.
+The smoke check publishes 16 kHz PCM into a real room, requires the expected transcript and outcome, captures received audio, then requires a finalized SQLite trace. Ordinary calls require complete playout; the interruption case requires a cut greeting and a correct answer to the overlapping question. Missing credentials, missing audio, missing final trace and zero report samples fail explicitly. The current regression run passed **20 checks**; its interruption check started during a greeting pause and failed to establish overlap. After moving injection into a currently voiced frame, the focused rerun passed with **246 ms at the caller**, **115 ms at the worker sink**, and a **1,449 ms greeting**. Both results are retained in the checkpoint evidence. Current medians across 30 completed calls, including two Cloud transport FAQs: STT **494 ms**, LLM first token **1,186 ms**, TTS first audio **257 ms**. The September 22 Cloud FAQ passed, but its first-name greeting took **2,846 ms**, over the 1.5-second behavior and two-second recording targets. LLM latency exceeds the 1,000 ms target; its network/provider cause is not established. Classification adds separate routing delay. Historical diagnostic calls remain in SQLite; unlabelled interruption measurements are explicitly counted and excluded from the corrected sink-timing median.
 
-The worker has FrontDesk, Booking and Escalation agents. FrontDesk looks up the browser caller, saves a supplied name and routes scheduling. Booking offers two real slots and uses the API for booking, rescheduling and cancellation. Clinical keywords plus a separate strict classifier route to Escalation, which has conversational generation disabled: refusal, emergency instructions, consent, callback confirmation and browser transfer simulation use fixed speech. A classifier failure also routes to escalation. Callback transcripts retain the clinical utterance. SIP transfers and SIP caller-ID proof remain unimplemented. New completed calls include cost estimates from real conversational/classifier tokens and speech usage, with zero marginal Azure F0 rates; see [measurement and pricing definitions](docs/TRACE_SCHEMA.md).
+The worker has FrontDesk, Booking and Escalation agents. FrontDesk looks up the caller, saves a supplied name and routes scheduling. A lookup completed within 600 ms puts the returning patient's first name in the opening greeting; a slower lookup falls back to a prompt greeting and later identification. Booking offers two real slots and uses the API for booking, rescheduling and cancellation. Clinical keywords plus a separate strict classifier route to Escalation, which has conversational generation disabled: refusal, emergency instructions, consent, callback confirmation and browser transfer simulation use fixed speech. A classifier failure also routes to escalation. Callback transcripts retain the clinical utterance. SIP callers use the actual participant kind and caller-ID attribute. Transfers require explicit choice, a configured target and a confirmed successful REFER result; otherwise the agent offers a callback. These SIP paths have unit checks but still need real phone evidence. New completed calls include cost estimates from real conversational/classifier tokens and speech usage, with zero marginal Azure F0 rates; see [measurement and pricing definitions](docs/TRACE_SCHEMA.md).
 
 Run the provider-backed conversation suite with local API, LiveKit and worker already running:
 
@@ -171,13 +171,13 @@ Booking uses the request UUID as the Calendar event ID. Reuse the same body and 
 
 Google response contents and credentials are excluded from error messages. Sheets writes use `RAW`, so caller-provided text cannot execute spreadsheet formulas. Access logging is disabled in the startup command to keep caller-phone query strings out of logs.
 
-## Telephony setup requirements (pending implementation)
+## Telephony setup (phone proof pending)
 
-Current account access and the trial-eligibility decision are recorded in [TWILIO_SETUP.md](livekit/TWILIO_SETUP.md). The browser currently needs the owner's Twilio password sign-in. Current new-trial rules and legacy-trial rules differ; do not assume a new free account includes Elastic SIP or upgrade to bypass the restriction.
+Current account evidence and remaining setup are recorded in [TWILIO_SETUP.md](livekit/TWILIO_SETUP.md). The authenticated Twilio trial has 75 voice minutes, but its Elastic SIP page requires adding funds. Its new-trial rules also block `Dial/Sip`, `Stream` and `Refer`; the advertised minutes do not enable this LiveKit route. No upgrade was made.
 
-The planned route is Twilio trial number → Elastic SIP Trunk origination → LiveKit SIP inbound trunk → per-call room dispatch → named agent worker. Verify trial credit, number eligibility, verified calling numbers and geographic permissions in Twilio before configuring it. Do not buy or upgrade.
+The owner approved free LiveKit Cloud development transport and its dedicated project key. **ClinicLine Demo** is on the $0 Build plan, with observability disabled and the agent still running locally. Private Cloud credentials, an individual-room `clinicline-inbound` dispatch rule and an actual Cloud RTC FAQ call are verified. The Cloud call's greeting was **3,192 ms**, above the two-second goal; measured TTS first audio was **1,664 ms**. LiveKit advertises one included US local number and 50 inbound minutes, but this account's rental confirmation explicitly shows $1/month and $0.01/minute. The owner reaffirmed strictly free phone service. That conflict remains unresolved, and no number has been rented or assigned to the rule. LiveKit's own numbers do not support transfer, so this route uses the callback path.
 
-A self-hosted SIP endpoint must be reachable by Twilio. LiveKit documents SIP signaling on 5060 and RTP on UDP 10000–20000; a private Docker network or localhost URL cannot receive a PSTN call. The chosen network route, firewall scope and possible free LiveKit Cloud development exception need explicit agreement at checkpoint 7. The dashboard/API remain local. No public application deployment is part of this deliverable.
+A self-hosted SIP endpoint must be reachable by the telephone provider. The local SIP service answers a real TCP `OPTIONS` request with `200 OK`, but its loopback signaling and RTP ports are not Internet-reachable. An approved cloud phone call would prove cloud transport with the local agent; it would not establish the final self-hosted SIP route. Dashboard and API remain local. Full Compose packaging follows the real phone checkpoint.
 
 ## Demo recording acceptance (not recorded)
 

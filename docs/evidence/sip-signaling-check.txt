@@ -1,0 +1,2 @@
+Loopback TCP SIP OPTIONS received: SIP/2.0 200 OK
+This checks signaling readiness only, not a phone call or media transport.

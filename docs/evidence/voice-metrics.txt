@@ -1,23 +1,23 @@
 {
-  "completed_calls": 20,
+  "completed_calls": 30,
   "legacy_interruption_samples_excluded": 3,
   "interruption_method": "audio_sink_playout; historical unlabelled samples retained in traces",
   "measurements": {
     "stt_latency_ms": {
-      "samples": 27,
-      "median_ms": 487.3950481414795
+      "samples": 41,
+      "median_ms": 494.0612316131592
     },
     "llm_ttft_ms": {
-      "samples": 15,
+      "samples": 23,
       "median_ms": 1186.3841660006074
     },
     "tts_first_audio_ms": {
-      "samples": 58,
-      "median_ms": 255.184562499835
+      "samples": 83,
+      "median_ms": 257.41183299987824
     },
     "interruption_stop_ms": {
-      "samples": 1,
-      "median_ms": 114.30501937866211
+      "samples": 4,
+      "median_ms": 114.16196823120117
     }
   }
 }
