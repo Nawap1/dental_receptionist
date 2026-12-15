@@ -26,6 +26,17 @@ def caller_identity(participant):
     return source, phone
 
 
+async def hangup_call(ctx, identity):
+    try:
+        await asyncio.wait_for(ctx.api.room.remove_participant(
+            api.RoomParticipantIdentity(room=ctx.room.name, identity=identity)), timeout=5)
+        return True
+    except api.ServerError as exc:
+        return exc.code == "not_found"  # Caller may have already hung up.
+    except (aiohttp.ClientError, asyncio.TimeoutError):
+        return False
+
+
 async def transfer_call(state, ctx, identity, number):
     if state.source != "sip" or not PHONE.fullmatch(number):
         raise ValueError("Transfers require a SIP caller and a configured E.164 destination")

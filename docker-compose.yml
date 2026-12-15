@@ -1,14 +1,47 @@
 name: clinicline
-# Checkpoint 3 transport. Other services join this file at their build checkpoints.
+# Local transport only. API, agent and web join at the final Compose checkpoint.
 services:
+  redis:
+    image: redis@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
   livekit:
     image: livekit/livekit-server@sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3
     command: ["--config", "/etc/livekit.yaml", "--node-ip", "127.0.0.1"]
     environment:
       LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+    depends_on:
+      redis:
+        condition: service_healthy
     volumes:
       - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
     ports:
       - "127.0.0.1:7880:7880"
       - "127.0.0.1:7881:7881"
       - "127.0.0.1:7882:7882/udp"
+      - "127.0.0.1:5060:5060"
+      - "127.0.0.1:5060:5060/udp"
+      - "127.0.0.1:10000-10020:10000-10020/udp"
+  livekit-sip:
+    image: livekit/sip@sha256:9f24501954c1949f3888c32f56981d763b07c7ffc62ea5e15970ec649fd0b1b5
+    command: ["--config", "/etc/sip.yaml"]
+    # Both RTC and SIP advertise loopback for host-only testing on Docker Desktop.
+    network_mode: "service:livekit"
+    depends_on:
+      livekit:
+        condition: service_started
+    environment:
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+      LIVEKIT_WS_URL: "ws://127.0.0.1:7880"
+    volumes:
+      - ./livekit/sip.yaml:/etc/sip.yaml:ro
+
+volumes:
+  redis-data:

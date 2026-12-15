@@ -6,6 +6,32 @@ import pytest
 import yaml
 
 
+def test_returning_patient_name_is_in_the_first_greeting():
+    from clinic_agents import CallState, FrontDeskAgent
+    from smoke_call import ROOT
+
+    async def run():
+        spoken = []
+        class Session:
+            def say(self, text):
+                spoken.append(text)
+                done = asyncio.get_running_loop().create_future()
+                done.set_result(None)
+                done.interrupted = False
+                return done
+        class AttachedFrontDesk(FrontDeskAgent):
+            @property
+            def session(self):
+                return Session()
+        async with httpx.AsyncClient(base_url="http://test", transport=httpx.MockTransport(
+                lambda request: httpx.Response(200, json={"name": "Demo Patient"}))) as client:
+            state = CallState(client, "+15555550101", yaml.safe_load((ROOT / "clinic.yaml").read_text()))
+            await AttachedFrontDesk(state).on_enter()
+            assert spoken[0].startswith("Welcome back, Demo.")
+            assert len(spoken) == 1 and len(state.tool_calls) == 1
+    asyncio.run(run())
+
+
 def test_booking_retries_same_identity_and_never_claims_partial_success():
     from clinic_agents import CallState, BookingAgent, FrontDeskAgent, EscalationAgent
     from smoke_call import ROOT

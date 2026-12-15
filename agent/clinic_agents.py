@@ -130,12 +130,23 @@ class FrontDeskAgent(GuardedAgent):
             self.session.say(notice)
         elif not self.state.greeted:
             self.state.greeted = True
-            greeting = self.session.say(f"Thanks for calling {self.state.clinic['name']}, this is the after-hours assistant. How can I help?")
+            result = None
+            try:
+                async with asyncio.timeout(0.6):
+                    result = await self.state.request("lookup_patient", "POST", "/api/patients/lookup", {"phone": self.state.phone})
+            except TimeoutError:
+                pass  # A slow Google lookup must not hold the opening greeting indefinitely.
+            named_greeting = bool(result and result["ok"] and result["data"])
+            if named_greeting:
+                self.state.name = result["data"]["name"]
+            welcome = f"Welcome back, {self.state.name.split()[0]}. " if named_greeting else ""
+            greeting = self.session.say(welcome + f"Thanks for calling {self.state.clinic['name']}, this is the after-hours assistant. How can I help?")
             await greeting
-            result = await self.state.request("lookup_patient", "POST", "/api/patients/lookup", {"phone": self.state.phone})
+            if result is None:
+                result = await self.state.request("lookup_patient", "POST", "/api/patients/lookup", {"phone": self.state.phone})
             if result["ok"] and result["data"]:
                 self.state.name = result["data"]["name"]
-                if not greeting.interrupted:
+                if not named_greeting and not greeting.interrupted:
                     self.session.say(f"Welcome back, {self.state.name.split()[0]}.")
             elif result["ok"] and not greeting.interrupted:
                 self.session.say("May I have your name?")
@@ -237,36 +248,59 @@ class EscalationAgent(Agent):
     """All spoken output is fixed. The model only extracts consent/name into a schema."""
     def __init__(self, state, chat_ctx=None):
         self.state = state
+        self.callback_offered = state.source != "sip" or state.transfer is None
         super().__init__(id="EscalationAgent", chat_ctx=chat_ctx, llm=None,
                          instructions="Never give medical advice. All escalation speech is supplied by deterministic code.")
 
     async def on_enter(self):
+        if self.state.source == "browser":
+            offer = " This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?"
+        elif self.state.transfer:
+            offer = " Would you like a transfer to the on-call doctor, or a callback request? Please choose transfer or callback."
+        else:
+            offer = " A live transfer is not available for this demo. Would you like me to record a callback request for the doctor?"
         self.session.say("I cannot give medical advice. " + self.state.clinic["faq"]["emergency"] +
-                         " This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?")
+                         offer)
 
     async def on_user_turn_exceeded(self, ev):
+        self.callback_offered = True
         self.session.say("I cannot give medical advice. Please contact local emergency services if this is an emergency. Would you like a doctor callback?")
 
     async def on_user_turn_completed(self, turn_ctx, new_message):
         self.session.history.insert(new_message)
         try:
             choice = await self.state.extract(
-                "Extract the response to an offered doctor callback. intent is callback for explicit callback consent or yes, transfer for transfer request, decline for no/return to reception, goodbye for ending, otherwise unclear. name is a name explicitly supplied in this utterance, else empty. Do not interpret clinical statements as consent.",
-                new_message.text_content or "", {"intent": {"type": "string", "enum": ["callback", "transfer", "decline", "goodbye", "unclear"]}, "name": {"type": "string"}})
+                "Extract the response to a doctor transfer or callback offer. intent is callback only for an explicit callback request, transfer only for an explicit transfer request, affirm for yes without choosing, decline for no/return to reception, goodbye for ending, otherwise unclear. name is a name explicitly supplied in this utterance, else empty. Do not interpret clinical statements as consent.",
+                new_message.text_content or "", {"intent": {"type": "string", "enum": ["callback", "transfer", "affirm", "decline", "goodbye", "unclear"]}, "name": {"type": "string"}})
         except (OpenAIError, ValueError):
+            self.callback_offered = True
             self.session.say("I could not understand that. Would you like a doctor callback?")
             raise StopResponse()
         if choice.get("name"):
             self.state.name = choice["name"][:100]
         intent = choice.get("intent")
+        if intent == "affirm" and self.callback_offered:
+            intent = "callback"
         if intent == "goodbye":
             await self.session.say("Thank you for calling. Goodbye!", allow_interruptions=False)
             self.session.shutdown(drain=True)
         elif intent == "decline":
+            if self.state.callback_body == "awaiting_name":
+                self.state.callback_body = None
             self.state.notice = "All right. I can help with clinic information or scheduling."
             self.session.update_agent(FrontDeskAgent(self.state, self.session.history.copy()))
         elif intent == "transfer":
-            self.session.say("This browser demo simulates the transfer; no doctor has been called. Would you like me to record a callback instead?")
+            self.callback_offered = True
+            if self.state.source == "browser":
+                self.session.say("This browser demo simulates the transfer; no doctor has been called. Would you like me to record a callback instead?")
+            elif self.state.transfer:
+                await self.session.say("I'll try to connect you to the on-call doctor now.", allow_interruptions=False)
+                if await self.state.transfer():
+                    self.session.shutdown(drain=True)
+                else:
+                    self.session.say("I could not confirm the transfer. Would you like me to record a callback request instead?")
+            else:
+                self.session.say("A live transfer is not available. Would you like me to record a callback request instead?")
         elif intent == "callback" or (choice.get("name") and self.state.callback_body == "awaiting_name"):
             if not self.state.name:
                 self.state.callback_body = "awaiting_name"
@@ -284,5 +318,6 @@ class EscalationAgent(Agent):
                 else:
                     self.session.say("I could not confirm that your callback was saved. Would you like me to retry?")
         else:
+            self.callback_offered = True
             self.session.say("I cannot give medical advice. Would you like me to record a callback request for the doctor?")
         raise StopResponse()

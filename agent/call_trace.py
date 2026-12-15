@@ -69,9 +69,9 @@ def build_trace(call_id, phone, started, history, usage, *, ended=None, outcome=
             continue
         turn = {"id": item.id, "at": timestamp(item.created_at), "speaker": item.role,
                 "text": item.text_content or "", "agent": current_agent, "interrupted": item.interrupted}
-        for source, target in (("transcription_delay", "stt_latency_ms"), ("llm_node_ttft", "llm_ttft_ms"),
-                               ("tts_node_ttfb", "tts_first_audio_ms")):
-            value = item.metrics.get(source)
+        for metric_key, target in (("transcription_delay", "stt_latency_ms"), ("llm_node_ttft", "llm_ttft_ms"),
+                                   ("tts_node_ttfb", "tts_first_audio_ms")):
+            value = item.metrics.get(metric_key)
             turn[target] = value * 1000 if value is not None and value >= 0 else None
         turns.append(turn)
     counts = {"llm_input_tokens": 0, "llm_output_tokens": 0, "tts_characters": 0, "stt_audio_seconds": 0.0}

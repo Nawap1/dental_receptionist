@@ -1,0 +1,13 @@
+# Loopback development only. No Internet or LAN access is enabled by this file.
+redis:
+  address: redis:6379
+sip_port: 5060
+listen_ip: 0.0.0.0
+nat_1_to_1_ip: 127.0.0.1
+media_nat_1_to_1_ip: 127.0.0.1
+use_external_ip: false
+# ponytail: small RTP pool for sequential demo calls; expand before concurrent load tests.
+rtp_port: 10000-10020
+health_port: 8082
+logging:
+  level: warn

@@ -1,10 +1,9 @@
-"""Local browser voice worker with guarded scheduling and deterministic escalation."""
+"""Browser and SIP voice worker with guarded scheduling and deterministic escalation."""
 import asyncio
 import json
 import logging
 import os
 from pathlib import Path
-import re
 import time
 from uuid import uuid4
 
@@ -18,6 +17,7 @@ from livekit.plugins.turn_detector.english import EnglishModel
 
 from call_trace import ToolRecorder, build_trace, estimate_cost
 from clinic_agents import CallState, FrontDeskAgent
+from telephony import PHONE, caller_identity, hangup_call, transfer_call
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
@@ -28,6 +28,9 @@ SPEECH_COST_RATES = {
     "stt_per_hour": float(os.getenv("AZURE_STT_USD_PER_HOUR", "0")),
 }
 estimate_cost(AgentSessionUsage(model_usage=[]), **SPEECH_COST_RATES)  # Reject invalid rates before accepting calls.
+ONCALL_NUMBER = os.getenv("ONCALL_NUMBER", "")
+if ONCALL_NUMBER and not PHONE.fullmatch(ONCALL_NUMBER):
+    raise ValueError("ONCALL_NUMBER must be an E.164 phone number or empty")
 
 
 def prewarm(proc):
@@ -35,7 +38,7 @@ def prewarm(proc):
 
 
 server = AgentServer(setup_fnc=prewarm, num_idle_processes=1, initialize_process_timeout=60,
-                     log_level="INFO")
+                     shutdown_process_timeout=120, log_level="INFO")
 
 
 @server.rtc_session(agent_name="clinicline")
@@ -43,9 +46,12 @@ async def entrypoint(ctx: JobContext):
     started = time.time()
     await ctx.connect()
     participant = await ctx.wait_for_participant()
-    phone = participant.attributes.get("clinicline.phone", "")
-    if not re.fullmatch(r"\+[1-9]\d{7,14}", phone):
-        ctx.shutdown(reason="Valid browser caller phone required")
+    try:
+        source, phone = caller_identity(participant)
+    except ValueError:
+        if not await hangup_call(ctx, participant.identity):
+            log.error("Could not disconnect rejected caller")
+        ctx.shutdown(reason="Valid caller phone required")
         return
     call_id = str(uuid4())
     session = AgentSession(
@@ -64,7 +70,9 @@ async def entrypoint(ctx: JobContext):
     )
     client = httpx.AsyncClient(base_url=os.getenv("API_URL", "http://127.0.0.1:8000"), timeout=20,
                                headers={"Authorization": "Bearer " + os.environ["API_TOKEN"]})
-    state = CallState(client, phone, CLINIC)
+    state = CallState(client, phone, CLINIC, source=source)
+    if source == "sip" and ONCALL_NUMBER:
+        state.transfer = lambda: transfer_call(state, ctx, participant.identity, ONCALL_NUMBER)
     tool_recorder = ToolRecorder()
     session.on("tool_execution_updated", tool_recorder)
     failed = False
@@ -104,13 +112,20 @@ async def entrypoint(ctx: JobContext):
         raise RuntimeError("Trace delivery failed; private recovery snapshot saved")
 
     async def finish():
+        nonlocal failed
         try:
             await session.aclose()
+            if state.transfer_task is not None:
+                await state.transfer_task
+            if source == "sip" and state.outcome != "transferred":
+                if not await hangup_call(ctx, participant.identity):
+                    failed = True
+                    log.error("Could not confirm SIP caller disconnect")
             has_user = any(i.type == "message" and i.role == "user" for i in session.history.items)
             outcome = "failed" if failed else (state.outcome or ("faq-only" if has_user else "abandoned"))
             usage = AgentSessionUsage(model_usage=session.usage.model_usage + state.classifier_usage)
             trace = build_trace(call_id, phone, started, session.history, usage,
-                                ended=time.time(), outcome=outcome,
+                                ended=time.time(), outcome=outcome, source=source,
                                 playback_cuts=[(at, item.id) for at, speech in playback_cuts
                                                for item in speech.chat_items if item.type == "message" and item.role == "assistant"])
             trace["tool_calls"] = sorted(state.tool_calls + tool_recorder.records, key=lambda record: record["at"])
@@ -122,7 +137,7 @@ async def entrypoint(ctx: JobContext):
             await client.aclose()
 
     ctx.add_shutdown_callback(finish)
-    await persist(build_trace(call_id, phone, started, session.history, session.usage))
+    await persist(build_trace(call_id, phone, started, session.history, session.usage, source=source))
     await session.start(FrontDeskAgent(state), room=ctx.room,
                         room_options=room_io.RoomOptions(participant_identity=participant.identity))
     session.output.audio.on("playback_finished", playback_finished)

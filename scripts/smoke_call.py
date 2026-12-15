@@ -177,6 +177,11 @@ async def smoke(path=None, scenario='faq'):
                 if math.sqrt(sum(s * s for s in samples) / len(samples)) >= 250:
                     break
                 audio = audio[640:]
+            async with asyncio.timeout(20):
+                while not (timing.first_voice and time.perf_counter() - timing.first_voice >= 0.6
+                           and timing.last_voice_end and timing.last_voice_end >= time.perf_counter()):
+                    await asyncio.sleep(0.005)
+            # Inject inside a currently voiced frame, after file reading and silence trimming.
             timing.input_started = time.perf_counter()
         listening.clear()
         for index in range(0, len(audio), 640):
@@ -223,10 +228,6 @@ async def smoke(path=None, scenario='faq'):
             await room.local_participant.publish_track(track, rtc.TrackPublishOptions(source=rtc.TrackSource.SOURCE_MICROPHONE))
             await lk.agent_dispatch.create_dispatch(api.CreateAgentDispatchRequest(agent_name='clinicline', room=name))
             if scenario == 'interruption':
-                async with asyncio.timeout(20):
-                    while not (timing.first_voice and time.perf_counter() - timing.first_voice >= 0.6
-                               and timing.last_voice_end and time.perf_counter() - timing.last_voice_end < 0.04):
-                        await asyncio.sleep(0.01)
                 cut_task = asyncio.create_task(timing.cutoff())
             else:
                 await wait_reply(lambda t: 'welcome back' in t)
