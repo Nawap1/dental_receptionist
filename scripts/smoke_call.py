@@ -73,7 +73,7 @@ async def report():
             response.raise_for_status()
             calls = response.json()
             for call in calls:
-                if not call['ended_at']:
+                if not call['ended_at'] or call['origin'] != 'live':  # Never count demo samples or simulated calls.
                     continue
                 result = await client.get('/api/traces/' + call['id'])
                 result.raise_for_status()

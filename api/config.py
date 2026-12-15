@@ -9,8 +9,15 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
 
+def enabled(name):
+    return os.getenv(name, "").lower() in ("1", "true", "yes", "on")
+
+
 @dataclass
 class Settings:
+    demo_mode: bool = field(default_factory=lambda: enabled("DEMO_MODE"))
+    # Set by Compose. Simulated calls need the local LiveKit SIP service; without it only the sample data is available.
+    demo_sip_host: str = field(default_factory=lambda: os.getenv("DEMO_SIP_HOST", ""))
     api_token: str = field(default_factory=lambda: os.getenv("API_TOKEN", ""), repr=False)
     service_account_file: str = field(default_factory=lambda: os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", ""), repr=False)
     sheet_id: str = field(default_factory=lambda: os.getenv("GOOGLE_SHEET_ID", ""))

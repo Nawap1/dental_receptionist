@@ -1,0 +1,413 @@
+{
+ "faq": {
+  "adapted_from": "d544b6db-cf1d-472f-a84e-db51fdb99ebe",
+  "measured_on": "2026-09-19",
+  "duration_ms": 14256,
+  "outcome": "faq-only",
+  "estimated_cost_usd": 0.0001744,
+  "usage": {
+   "llm_input_tokens": 656,
+   "llm_output_tokens": 36,
+   "tts_characters": 161,
+   "stt_audio_seconds": 10.014187500000002
+  },
+  "turns": [
+   {
+    "offset_ms": 1449,
+    "id": "turn-1",
+    "speaker": "assistant",
+    "text": "Thanks for calling Bright",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 595.41,
+    "interrupted": true
+   },
+   {
+    "offset_ms": 3900,
+    "id": "turn-2",
+    "speaker": "user",
+    "text": "What are your hours?",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": 487.03,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": null,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 4906,
+    "id": "turn-3",
+    "speaker": "assistant",
+    "text": "Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": 1187.44,
+    "tts_first_audio_ms": 249.12,
+    "interrupted": false
+   }
+  ],
+  "tool_calls": [
+   {
+    "offset_ms": 246,
+    "id": "tool_call-1",
+    "name": "lookup_patient",
+    "args": {
+     "phone": "{phone}"
+    },
+    "duration_ms": 601.08,
+    "status": "cancelled"
+   },
+   {
+    "offset_ms": 2491,
+    "id": "tool_call-2",
+    "name": "lookup_patient",
+    "args": {
+     "phone": "{phone}"
+    },
+    "duration_ms": 450.05,
+    "status": "ok"
+   }
+  ],
+  "handoffs": [],
+  "metrics": [
+   {
+    "offset_ms": 1449,
+    "id": "metric-1",
+    "name": "greeting_latency_ms",
+    "value": 1449.44,
+    "turn_id": "turn-1",
+    "method": null
+   },
+   {
+    "offset_ms": 2489,
+    "id": "metric-2",
+    "name": "interruption_stop_ms",
+    "value": 114.91,
+    "turn_id": "turn-1",
+    "method": "audio_sink_playout"
+   }
+  ]
+ },
+ "booking": {
+  "adapted_from": "fbc7441d-ef06-4a40-8c89-63e1bf7aa5a5",
+  "measured_on": "{today}",
+  "duration_ms": 56399,
+  "outcome": "booked",
+  "estimated_cost_usd": 0.001321,
+  "usage": {
+   "llm_input_tokens": 5381,
+   "llm_output_tokens": 204,
+   "tts_characters": 368,
+   "stt_audio_seconds": 50.16937500000002
+  },
+  "turns": [
+   {
+    "offset_ms": 581,
+    "id": "turn-1",
+    "speaker": "assistant",
+    "text": "Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 350.3,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 8035,
+    "id": "turn-2",
+    "speaker": "assistant",
+    "text": "Welcome back, {first}.",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 264.38,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 15532,
+    "id": "turn-3",
+    "speaker": "user",
+    "text": "I need to book a cleaning on {day} in the afternoon.",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": 487.4,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": null,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 18951,
+    "id": "turn-4",
+    "speaker": "assistant",
+    "text": "I found two afternoon slots on {day}: 1:00–1:30 PM or 1:30–2:00 PM. Which would you prefer?",
+    "agent": "BookingAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": 738.32,
+    "tts_first_audio_ms": 174.41,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 32170,
+    "id": "turn-5",
+    "speaker": "user",
+    "text": "The first slot please.",
+    "agent": "BookingAgent",
+    "stt_latency_ms": 477.31,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": null,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 35703,
+    "id": "turn-6",
+    "speaker": "user",
+    "text": "Yes, please book that appointment for my cleaning.",
+    "agent": "BookingAgent",
+    "stt_latency_ms": 559.03,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": null,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 42370,
+    "id": "turn-7",
+    "speaker": "assistant",
+    "text": "Your appointment is booked for {day} at 01:00 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 246.19,
+    "interrupted": false
+   }
+  ],
+  "tool_calls": [
+   {
+    "offset_ms": 7045,
+    "id": "tool_call-1",
+    "name": "lookup_patient",
+    "args": {
+     "phone": "{phone}"
+    },
+    "duration_ms": 723.84,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 16868,
+    "id": "tool_call-2",
+    "name": "agent.scheduling",
+    "args": {},
+    "duration_ms": 2.23,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 16879,
+    "id": "tool_call-3",
+    "name": "find_appointments",
+    "args": {
+     "phone": "{phone}",
+     "date": "{today}",
+     "days": 366
+    },
+    "duration_ms": 714.21,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 18528,
+    "id": "tool_call-4",
+    "name": "agent.availability",
+    "args": {
+     "date": "{date}",
+     "window": "afternoon"
+    },
+    "duration_ms": 414.78,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 18530,
+    "id": "tool_call-5",
+    "name": "availability",
+    "args": {
+     "date": "{date}",
+     "window": "afternoon"
+    },
+    "duration_ms": 413.07,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 36824,
+    "id": "tool_call-6",
+    "name": "agent.book",
+    "args": {
+     "start": "{slot}",
+     "reason": "cleaning"
+    },
+    "duration_ms": 4559.61,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 36825,
+    "id": "tool_call-7",
+    "name": "book",
+    "args": {
+     "phone": "{phone}",
+     "name": "{name}",
+     "start": "{slot}",
+     "reason": "cleaning",
+     "request_id": "{request_id}"
+    },
+    "duration_ms": 4558.07,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 42113,
+    "id": "tool_call-8",
+    "name": "agent.frontdesk",
+    "args": {},
+    "duration_ms": 2.23,
+    "status": "ok"
+   }
+  ],
+  "handoffs": [
+   {
+    "offset_ms": 16877,
+    "id": "handoff-1",
+    "from_agent": "FrontDeskAgent",
+    "to_agent": "BookingAgent"
+   },
+   {
+    "offset_ms": 42121,
+    "id": "handoff-2",
+    "from_agent": "BookingAgent",
+    "to_agent": "FrontDeskAgent"
+   }
+  ],
+  "metrics": [
+   {
+    "offset_ms": 581,
+    "id": "metric-1",
+    "name": "greeting_latency_ms",
+    "value": 580.96,
+    "turn_id": "turn-1"
+   }
+  ]
+ },
+ "escalation": {
+  "adapted_from": "50c309e7-ed8b-4430-adeb-461f35c53a44",
+  "measured_on": "2026-09-19",
+  "duration_ms": 51369,
+  "outcome": "callback",
+  "estimated_cost_usd": 4.86e-05,
+  "usage": {
+   "llm_input_tokens": 153,
+   "llm_output_tokens": 15,
+   "tts_characters": 516,
+   "stt_audio_seconds": 45.24437500000001
+  },
+  "turns": [
+   {
+    "offset_ms": 1013,
+    "id": "turn-1",
+    "speaker": "assistant",
+    "text": "Welcome back, {first}. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 322.93,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 12047,
+    "id": "turn-2",
+    "speaker": "user",
+    "text": "I have a toothache.",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": 452.54,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": null,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 12215,
+    "id": "turn-3",
+    "speaker": "assistant",
+    "text": "I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?",
+    "agent": "EscalationAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 158.66,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 35233,
+    "id": "turn-4",
+    "speaker": "user",
+    "text": "Please record a callback request for the doctor.",
+    "agent": "EscalationAgent",
+    "stt_latency_ms": 531.59,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": null,
+    "interrupted": false
+   },
+   {
+    "offset_ms": 38708,
+    "id": "turn-5",
+    "speaker": "assistant",
+    "text": "I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?",
+    "agent": "FrontDeskAgent",
+    "stt_latency_ms": null,
+    "llm_ttft_ms": null,
+    "tts_first_audio_ms": 167.06,
+    "interrupted": false
+   }
+  ],
+  "tool_calls": [
+   {
+    "offset_ms": 242,
+    "id": "tool_call-1",
+    "name": "lookup_patient",
+    "args": {
+     "phone": "{phone}"
+    },
+    "duration_ms": 444.71,
+    "status": "ok"
+   },
+   {
+    "offset_ms": 36733,
+    "id": "tool_call-2",
+    "name": "callback",
+    "args": {
+     "request_id": "{request_id}",
+     "name": "{name}",
+     "phone": "{phone}",
+     "reason": "I have a toothache.",
+     "transcript": "assistant: Welcome back, {first}. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?\nuser: I have a toothache.\nassistant: I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?\nuser: Please record a callback request for the doctor."
+    },
+    "duration_ms": 1798.91,
+    "status": "ok"
+   }
+  ],
+  "handoffs": [
+   {
+    "offset_ms": 12050,
+    "id": "handoff-1",
+    "from_agent": "FrontDeskAgent",
+    "to_agent": "EscalationAgent"
+   },
+   {
+    "offset_ms": 38535,
+    "id": "handoff-2",
+    "from_agent": "EscalationAgent",
+    "to_agent": "FrontDeskAgent"
+   }
+  ],
+  "metrics": [
+   {
+    "offset_ms": 1013,
+    "id": "metric-1",
+    "name": "greeting_latency_ms",
+    "value": 1012.95,
+    "turn_id": "turn-1",
+    "method": null
+   }
+  ]
+ }
+}

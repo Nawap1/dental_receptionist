@@ -1,0 +1,34 @@
+{
+  "called_number": "+15555550100",
+  "scenarios": {
+    "faq": {
+      "title": "Clinic question, with an interruption",
+      "summary": "Talks over the greeting to ask for opening hours.",
+      "caller": {"name": "Samuel Okafor", "phone": "+15555550122"},
+      "lines": [
+        {"code": "11", "text": "What are your hours?", "interrupt": true},
+        {"code": "12", "text": "That's all, thank you. Goodbye."}
+      ]
+    },
+    "booking": {
+      "title": "Book a cleaning",
+      "summary": "Takes the first of two open slots. The appointment appears on Today.",
+      "caller": {"name": "Maya Thornton", "phone": "+15555550121"},
+      "lines": [
+        {"code": "21", "text": "I'd like to book a cleaning on your next open afternoon."},
+        {"code": "22", "text": "The first one, please."},
+        {"code": "23", "text": "No, that's all. Goodbye."}
+      ]
+    },
+    "escalation": {
+      "title": "Toothache",
+      "summary": "Gets no medical advice and leaves a callback request for the doctor.",
+      "caller": {"name": "Elena Petrova", "phone": "+15555550123"},
+      "lines": [
+        {"code": "31", "text": "My tooth has been hurting since yesterday."},
+        {"code": "32", "text": "Yes, please ask the doctor to call me back."},
+        {"code": "33", "text": "No, that's all. Goodbye."}
+      ]
+    }
+  }
+}
