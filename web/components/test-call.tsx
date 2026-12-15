@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { ButtonLink } from "@/components/link";
 import { Room, RoomEvent, Track, createLocalAudioTrack, type LocalAudioTrack, type Participant } from "livekit-client";
 import { Mic, PhoneOff, Volume2, AudioLines } from "lucide-react";
 import { joinCall } from "@/app/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldGroup, Field, FieldLabel, FieldDescription } from "@/components/ui/field";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
@@ -131,10 +131,10 @@ export function TestCall() {
     </form>
     {audioBlocked && <Button variant="outline" onClick={() => void currentRoom.current?.startAudio().catch(() => setError("Audio playback is blocked. Check your browser’s sound settings."))}><Volume2 data-icon="inline-start" aria-hidden="true" />Enable sound</Button>}
     {error && <Alert variant="destructive"><AlertTitle>Call needs attention</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
-    {state === "ended" && <Link href="/calls" className={buttonVariants({ variant: "outline" })}>View saved calls</Link>}
+    {state === "ended" && <ButtonLink href="/calls" variant="outline">View saved calls</ButtonLink>}
     <p className="call-privacy">Use demo details. Audio is processed by Azure Speech and text by OpenAI. Transcripts are saved locally; bookings and callbacks update the demo clinic’s Google records.</p>
     <div ref={audioContainer} hidden />
-  </section><section className="live-transcript" aria-labelledby="live-heading"><div className="section-heading"><h2 id="live-heading">Live conversation</h2><span>{active ? "In progress" : "Browser call"}</span></div>
+  </section><section className="panel live-transcript" aria-labelledby="live-heading"><div className="panel-heading"><h2 id="live-heading">Live conversation</h2><span>{active ? "In progress" : "Browser call"}</span></div>
     {lines.length ? <ol aria-live="polite" aria-relevant="additions text">{lines.map(line => <li key={line.id}><strong>{line.speaker}</strong><p>{line.text}</p></li>)}</ol> : <EmptyState title="Your conversation appears here">Try “What are your hours?” or “I’d like to book a cleaning.”</EmptyState>}
   </section></div>;
 }

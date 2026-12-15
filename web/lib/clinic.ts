@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 const config = parse(readFileSync(process.env.CLINIC_CONFIG || path.resolve(process.cwd(), "../clinic.yaml"), "utf8"));
 if (typeof config.name !== "string" || typeof config.timezone !== "string") throw new Error("Clinic configuration is incomplete");
-export const clinic: { name: string; timezone: string } = config;
+export const clinic: { name: string; timezone: string; hours: Record<string, unknown> } = config;
 
 export async function api<T>(resource: string, init?: RequestInit): Promise<T> {
   if (!process.env.API_TOKEN) throw new Error("Clinic connection is not configured");
@@ -24,10 +25,21 @@ export async function api<T>(resource: string, init?: RequestInit): Promise<T> {
   return response.json();
 }
 
+export type Mode = { mode: "demo" | "live"; simulator: boolean };
+/** Null means the API could not be reached, so no label may claim either mode. */
+export const clinicMode = cache(async (): Promise<Mode | null> => {
+  try { return await api<Mode>("status"); } catch { return null; }
+});
+
+export type Scenario = { id: string; title: string; summary: string; caller: { name: string; phone: string }; lines: string[] };
+export type SimulatedCall = {
+  id: string; scenario: string; state: "dialing" | "ringing" | "in-call" | "saving" | "completed" | "failed";
+  error: string | null; events: { at: number; speaker: string; text: string }[]; trace_id: string | null;
+};
 export type Appointment = { id: string; phone: string; name: string; reason: string; start: string; end: string; status: string };
 export type Callback = { id: string; name: string; phone: string; reason: string; transcript: string; created_at: string };
 export type Call = {
-  id: string; source: "sip" | "browser"; caller_phone: string; started_at: string; ended_at: string | null;
+  id: string; source: "sip" | "browser"; origin: "live" | "sample" | "simulated"; caller_phone: string; started_at: string; ended_at: string | null;
   outcome: string | null; estimated_cost_usd: number | null; duration_seconds: number | null;
   usage: { llm_input_tokens: number; llm_output_tokens: number; tts_characters: number; stt_audio_seconds: number };
 };

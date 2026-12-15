@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { AccessToken } from "livekit-server-sdk";
 import { RoomConfiguration, RoomAgentDispatch, TrackSource } from "@livekit/protocol";
-import { api } from "@/lib/clinic";
+import { api, clinicMode, type SimulatedCall } from "@/lib/clinic";
 
 export async function completeCallback(_previous: string | null, data: FormData): Promise<string | null> {
   const id = data.get("id");
@@ -20,6 +20,7 @@ export async function completeCallback(_previous: string | null, data: FormData)
 
 export async function joinCall(phone: string) {
   if (typeof phone !== "string" || !/^\+[1-9]\d{7,14}$/.test(phone.trim())) return { error: "Enter a phone number with its country code, for example +15555550101." };
+  if ((await clinicMode())?.mode === "demo") return { error: "Microphone calls need real speech and language providers. Use a simulated call in demo mode." };
   const key = process.env.LIVEKIT_API_KEY;
   const secret = process.env.LIVEKIT_API_SECRET;
   const url = process.env.LIVEKIT_BROWSER_URL || process.env.LIVEKIT_URL;
@@ -32,4 +33,28 @@ export async function joinCall(phone: string) {
   } catch {
     return { error: "The call could not be prepared. Please retry." };
   }
+}
+
+/** Demo mode only. The API answers 404 for these routes when real providers are configured. */
+async function simulator(path: string, init?: RequestInit): Promise<{ call?: SimulatedCall; error?: string }> {
+  try {
+    const response = await fetch(`${process.env.API_URL || "http://127.0.0.1:8000"}/api/demo/${path}`, {
+      ...init, cache: "no-store", signal: AbortSignal.timeout(5_000),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.API_TOKEN}` },
+    });
+    const body = await response.json();
+    if (response.ok) return { call: body };
+    return { error: response.status === 409 || response.status === 503 ? String(body.detail) : "The simulated call is not available." };
+  } catch {
+    return { error: "The clinic API is not responding. Please retry." };
+  }
+}
+
+export async function startSimulatedCall(scenario: string) {
+  return simulator("calls", { method: "POST", body: JSON.stringify({ scenario }) });
+}
+
+export async function readSimulatedCall(id: string) {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return { error: "The simulated call could not be identified." };
+  return simulator(`calls/${id}`);
 }

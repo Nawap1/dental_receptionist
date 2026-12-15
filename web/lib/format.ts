@@ -29,5 +29,18 @@ export function duration(seconds: number | null) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function cost(value: number | null) { return value === null ? "Not measured" : `$${value.toFixed(6)}`; }
-export function milliseconds(value: number) { return `${Math.round(value)} ms`; }
+export function cost(value: number | null) { return value === null ? "Not measured" : value === 0 ? "$0" : value < 0.0001 ? "under $0.0001" : `$${value.toFixed(4)}`; }
+export function milliseconds(value: number) { return `${Math.round(value).toLocaleString("en-US")} ms`; }
+
+export function weekday(day: string) {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" }).format(new Date(`${day}T12:00:00Z`));
+}
+
+export function median(values: number[]) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b), middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/** Response-time targets from docs/BRIEF.md, in milliseconds. */
+export const TARGETS = { stt: 800, llm: 1000, tts: 500, stop: 300 } as const;

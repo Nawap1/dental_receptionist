@@ -1,10 +1,9 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ButtonLink, Link } from "@/components/link";
+import { ChevronRight } from "lucide-react";
 import { api, clinic, type Call } from "@/lib/clinic";
 import { dateTime, duration, cost } from "@/lib/format";
-import { PageHeader, EmptyState, Outcome } from "@/components/page";
+import { PageHeader, EmptyState, Outcome, callSource } from "@/components/page";
 import { Refresh } from "@/components/refresh";
-import { buttonVariants } from "@/components/ui/button";
 
 export const metadata = { title: "Calls" };
 
@@ -12,15 +11,15 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
   const query = await searchParams;
   const page = /^\d{1,5}$/.test(query.page || "") ? Math.max(1, Number(query.page)) : 1;
   const calls = await api<Call[]>(`traces?limit=20&offset=${(page - 1) * 20}`);
-  return <><Refresh /><PageHeader title="Calls" description="Every conversation, its next step, and the work behind it." />
+  return <><Refresh /><PageHeader title="Calls" description="Each call with its outcome. Open one for the transcript, response times and tool activity." />
     <section className="calls-sheet" aria-label="Call history">
-      <div className="call-columns" aria-hidden="true"><span>Caller / started</span><span>Outcome</span><span>Duration</span><span>Est. cost</span><span /></div>
+      <div className="call-columns" aria-hidden="true"><span>Caller</span><span>Started</span><span>Outcome</span><span className="num">Duration</span><span className="num">Est. cost</span><span /></div>
       {calls.length ? <ol className="call-list">{calls.map(call => <li key={call.id}><Link className="call-row" href={`/calls/${call.id}`} data-testid={`call-${call.id}`}>
-        <div><h2>{call.caller_phone}</h2><p>{dateTime(call.started_at, clinic.timezone)} <span>· {call.source === "sip" ? "Phone" : "Browser"}</span></p></div>
-        <div><Outcome value={call.outcome} /></div><span className="mono">{duration(call.duration_seconds)}</span><span className="call-cost mono">{cost(call.estimated_cost_usd)}</span><ArrowUpRight aria-hidden="true" />
-      </Link></li>)}</ol> : <EmptyState title="No calls here yet">A finished test call will leave its transcript and activity here.</EmptyState>}
+        <div className="call-who"><h2>{call.caller_phone}</h2><p>{callSource(call)}</p></div>
+        <time className="call-when" dateTime={call.started_at}>{dateTime(call.started_at, clinic.timezone)}</time><div className="call-outcome"><Outcome value={call.outcome} /></div><span className="call-duration num">{duration(call.duration_seconds)}</span><span className="call-cost num">{cost(call.estimated_cost_usd)}</span><ChevronRight aria-hidden="true" />
+      </Link></li>)}</ol> : <EmptyState title={page > 1 ? "No older calls" : "No calls yet"} action={<ButtonLink variant="outline" href={page > 1 ? "/calls" : "/test-call"}>{page > 1 ? "Back to the newest" : "Make a test call"}</ButtonLink>}>{page > 1 ? "You have reached the end of the history." : "A finished call leaves its transcript, response times and activity here."}</EmptyState>}
     </section>
-    <div className="pagination"><span>Page {page} · Newest first</span><div>{page > 1 && <Link href={`/calls?page=${page - 1}`} className={buttonVariants({ variant: "outline" })}>Newer calls</Link>}{calls.length === 20 && <Link href={`/calls?page=${page + 1}`} className={buttonVariants({ variant: "outline" })}>Older calls</Link>}</div></div>
-    <p className="page-note">Cost is an estimate from measured model and speech usage. A missing measurement is shown explicitly.</p>
+    <div className="pagination"><span>{calls.length ? `${(page - 1) * 20 + 1} to ${(page - 1) * 20 + calls.length}, newest first` : `Page ${page}`}</span><div>{page > 1 && <ButtonLink variant="outline" href={`/calls?page=${page - 1}`}>Newer calls</ButtonLink>}{calls.length === 20 && <ButtonLink variant="outline" href={`/calls?page=${page + 1}`}>Older calls</ButtonLink>}</div></div>
+    <p className="page-note">Cost is estimated from measured model and speech usage.</p>
   </>;
 }
