@@ -1,0 +1,68 @@
+# Real providers. Use with the base file, after filling in .env:
+#   docker compose -f docker-compose.yml -f docker-compose.live.yml up --build
+# or add COMPOSE_FILE=docker-compose.yml:docker-compose.live.yml to .env.
+services:
+  redis:
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  livekit:
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+
+  livekit-sip:
+    environment:
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+
+  api:
+    environment:
+      DEMO_MODE: "0"
+      DEMO_SIP_HOST: ""
+      API_TOKEN: "${API_TOKEN:?Set API_TOKEN}"
+      GOOGLE_SERVICE_ACCOUNT_JSON: /run/google-credential.json
+      GOOGLE_SHEET_ID: "${GOOGLE_SHEET_ID:?Set GOOGLE_SHEET_ID}"
+      GOOGLE_CALENDAR_ID: "${GOOGLE_CALENDAR_ID:?Set GOOGLE_CALENDAR_ID}"
+    volumes:
+      - type: bind
+        source: "${GOOGLE_SERVICE_ACCOUNT_JSON:?Set GOOGLE_SERVICE_ACCOUNT_JSON}"
+        target: /run/google-credential.json
+        read_only: true
+        bind: {create_host_path: false}
+      - call-traces:/app/.data
+
+  agent:
+    # Its own tag: the demo image has no turn-detection model.
+    image: clinicline-agent-live
+    build:
+      args: {DOWNLOAD_MODELS: "1"}
+    environment:
+      DEMO_MODE: "0"
+      API_TOKEN: "${API_TOKEN:?Set API_TOKEN}"
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:?Set OPENAI_API_KEY}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-5.6-luna}"
+      AZURE_SPEECH_KEY: "${AZURE_SPEECH_KEY:?Set AZURE_SPEECH_KEY}"
+      AZURE_SPEECH_REGION: "${AZURE_SPEECH_REGION:?Set AZURE_SPEECH_REGION}"
+      AZURE_SPEECH_VOICE: "${AZURE_SPEECH_VOICE:-en-US-JennyNeural}"
+      AZURE_TTS_USD_PER_MILLION_CHARACTERS: "${AZURE_TTS_USD_PER_MILLION_CHARACTERS:-0}"
+      AZURE_STT_USD_PER_HOUR: "${AZURE_STT_USD_PER_HOUR:-0}"
+      ONCALL_NUMBER: "${ONCALL_NUMBER:-}"
+    volumes:
+      # Recovery copies of traces the API could not accept.
+      - unsent-traces:/app/.data
+
+  web:
+    environment:
+      API_TOKEN: "${API_TOKEN:?Set API_TOKEN}"
+      LIVEKIT_URL: "ws://livekit:7880"
+      LIVEKIT_BROWSER_URL: "${LIVEKIT_BROWSER_URL:-ws://127.0.0.1:7880}"
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+
+volumes:
+  redis-data:
+  call-traces:
+  unsent-traces:

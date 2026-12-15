@@ -1,0 +1,18 @@
+# Allowlist: secrets, private call data and local builds can never enter an image.
+*
+!clinic.yaml
+!demo
+!agent
+!api
+!web
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/tests
+**/.DS_Store
+**/.env*
+web/node_modules
+web/.next
+web/test-results
+web/playwright-report
+web/*.tsbuildinfo

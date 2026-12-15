@@ -1,26 +1,38 @@
+# $0 demo, the default: `docker compose up --build`. Needs no .env file, account, API key or phone number.
+# Nothing from .env reaches these containers. docker-compose.live.yml switches the same six services to real providers.
 name: clinicline
-# Local transport only. API, agent and web join at the final Compose checkpoint.
+
+x-demo: &demo
+  DEMO_MODE: "1"
+  # Fixed local values for loopback-only containers. They are not secrets and open nothing outside this machine.
+  API_TOKEN: &token clinicline-local-demo-not-a-secret
+  LIVEKIT_API_KEY: &key clinicline-demo
+  LIVEKIT_API_SECRET: &secret clinicline-local-demo-value-not-a-secret
+
 services:
   redis:
     image: redis@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - redis-data:/data
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 2s
       retries: 5
+
   livekit:
     image: livekit/livekit-server@sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3
     command: ["--config", "/etc/livekit.yaml", "--node-ip", "127.0.0.1"]
     environment:
-      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+      LIVEKIT_KEYS: "clinicline-demo: clinicline-local-demo-value-not-a-secret"
     depends_on:
-      redis:
-        condition: service_healthy
+      redis: {condition: service_healthy}
     volumes:
       - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
     ports:
       - "127.0.0.1:7880:7880"
       - "127.0.0.1:7881:7881"
@@ -28,20 +40,64 @@ services:
       - "127.0.0.1:5060:5060"
       - "127.0.0.1:5060:5060/udp"
       - "127.0.0.1:10000-10020:10000-10020/udp"
+
   livekit-sip:
     image: livekit/sip@sha256:9f24501954c1949f3888c32f56981d763b07c7ffc62ea5e15970ec649fd0b1b5
     command: ["--config", "/etc/sip.yaml"]
-    # Both RTC and SIP advertise loopback for host-only testing on Docker Desktop.
+    # RTC and SIP advertise loopback for host-only use, so SIP and the agent share LiveKit's network.
     network_mode: "service:livekit"
     depends_on:
-      livekit:
-        condition: service_started
+      livekit: {condition: service_healthy}
     environment:
-      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}"
-      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}"
+      LIVEKIT_API_KEY: *key
+      LIVEKIT_API_SECRET: *secret
       LIVEKIT_WS_URL: "ws://127.0.0.1:7880"
     volumes:
       - ./livekit/sip.yaml:/etc/sip.yaml:ro
 
-volumes:
-  redis-data:
+  api:
+    build: {context: ., dockerfile: api/Dockerfile}
+    environment:
+      DEMO_MODE: "1"
+      API_TOKEN: *token
+      DEMO_SIP_HOST: livekit
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  agent:
+    build: {context: ., dockerfile: agent/Dockerfile}
+    network_mode: "service:livekit"
+    depends_on:
+      livekit-sip: {condition: service_started}
+      api: {condition: service_healthy}
+    environment:
+      <<: *demo
+      API_URL: "http://api:8000"
+      LIVEKIT_URL: "ws://127.0.0.1:7880"
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8081/', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    # Lets a call in progress finish and save its trace.
+    stop_grace_period: 30s
+
+  web:
+    build: {context: ., dockerfile: web/Dockerfile}
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      API_TOKEN: *token
+      API_URL: "http://api:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
