@@ -12,6 +12,7 @@ const titles: Record<string, [string, string]> = {
   identify: ["Recorded the caller’s name", "Recording the name"], find_appointments: ["Checked existing appointments", "Appointment check"],
   availability: ["Checked open slots", "Slot check"], book: ["Booked the appointment", "Booking"], modify: ["Changed the appointment", "Appointment change"],
   reschedule: ["Moved the appointment", "Reschedule"], cancel: ["Cancelled the appointment", "Cancellation"], callback: ["Saved a callback request", "Callback request"],
+  schedule_callback: ["Scheduled a doctor callback", "Callback scheduling"],
   transfer: ["Called the on-call doctor", "Call to the on-call doctor"], scheduling: ["Chose scheduling", "Move to scheduling"],
   frontdesk: ["Returned to reception", "Return to reception"], finish_call: ["Ended the call", "Ending the call"],
 };

@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
-from models import Booking, Callback, Patient
+from models import Booking, Callback, Patient, TimeChange
 from services.clinic import Clinic
 from traces import Trace
 
@@ -50,9 +50,10 @@ class DemoStore:
     def event(self, event_id):
         return deepcopy(self.events.get(event_id))
 
-    def events_between(self, start, end):
+    def events_between(self, start, end, *, callbacks_only=False):
         return [deepcopy(e) for e in list(self.events.values())
-                if datetime.fromisoformat(e["start"]["dateTime"]) < end and datetime.fromisoformat(e["end"]["dateTime"]) > start]
+                if datetime.fromisoformat(e["start"]["dateTime"]) < end and datetime.fromisoformat(e["end"]["dateTime"]) > start
+                and (not callbacks_only or e["extendedProperties"]["private"].get("clinicline_callback") == "true")]
 
     def busy(self, start, end):
         return [(datetime.fromisoformat(e["start"]["dateTime"]), datetime.fromisoformat(e["end"]["dateTime"]))
@@ -141,3 +142,6 @@ def seed(config, store, traces, now=None):
             transcript="user: My gums bleed a little around the retainer.\nassistant: I cannot give medical advice. Would you like me to record a callback request for the doctor?\nuser: Yes, a callback please.")),
     ]:
         Clinic(config, store, now=lambda: moment).callback(body)
+    # A separate synthetic follow-up, not part of the measured escalation trace.
+    first_opening = clinic.availability(booked_day, "morning")["slots"][0]
+    clinic.schedule_callback(callback_id.hex, TimeChange(phone=saved["phone"], start=first_opening["start"]))

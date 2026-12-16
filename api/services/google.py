@@ -101,10 +101,12 @@ class GoogleStore:
     def event(self, event_id):
         return self.request("GET", f"{self.calendar}/events/{quote(event_id, safe='')}", optional=True)
 
-    def events_between(self, start, end):
+    def events_between(self, start, end, *, callbacks_only=False):
         events, token = [], None
         while True:
             params = {"timeMin": start.isoformat(), "timeMax": end.isoformat(), "singleEvents": "true", "maxResults": 2500}
+            if callbacks_only:
+                params["privateExtendedProperty"] = "clinicline_callback=true"
             if token:
                 params["pageToken"] = token
             data = self.request("GET", f"{self.calendar}/events", params=params)

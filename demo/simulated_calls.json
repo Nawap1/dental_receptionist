@@ -12,21 +12,23 @@
     },
     "booking": {
       "title": "Book a cleaning",
-      "summary": "Takes the first of two open slots. The appointment appears on Today.",
+      "summary": "Checks the appointment fee and books a time on the doctor’s calendar.",
       "caller": {"name": "Maya Thornton", "phone": "+15555550121"},
       "lines": [
-        {"code": "21", "text": "I'd like to book a cleaning on your next open afternoon."},
+        {"code": "20", "text": "I'd like to book a cleaning. How much is the appointment?"},
+        {"code": "21", "text": "Could I come in tomorrow afternoon?"},
         {"code": "22", "text": "The first one, please."},
         {"code": "23", "text": "No, that's all. Goodbye."}
       ]
     },
     "escalation": {
       "title": "Toothache",
-      "summary": "Gets no medical advice and leaves a callback request for the doctor.",
+      "summary": "Requests a doctor callback and chooses an available time.",
       "caller": {"name": "Elena Petrova", "phone": "+15555550123"},
       "lines": [
         {"code": "31", "text": "My tooth has been hurting since yesterday."},
         {"code": "32", "text": "Yes, please ask the doctor to call me back."},
+        {"code": "34", "text": "The first one, please."},
         {"code": "33", "text": "No, that's all. Goodbye."}
       ]
     }

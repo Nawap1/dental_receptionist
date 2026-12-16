@@ -160,7 +160,11 @@ def create_app(settings=None, clinic=None):
 
     @callbacks_router.post("/callbacks")
     def callback(body: Callback):
-        return service().callback(body)
+        return service().callback_offer(body)
+
+    @callbacks_router.post("/callbacks/{callback_id}/schedule")
+    def schedule_callback(callback_id: str, body: TimeChange):
+        return service().schedule_callback(callback_id, body)
 
     @callbacks_router.patch("/callbacks/{callback_id}")
     def complete_callback(callback_id: str, body: CallbackUpdate):

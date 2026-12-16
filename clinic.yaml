@@ -1,4 +1,7 @@
 name: Bright Smile Dental
+doctor: Dr. Shah
+doctor_notes:
+  appointment_fee: "The appointment fee is $150, payable at your visit."
 timezone: Asia/Kathmandu
 slot_minutes: 30
 hours:

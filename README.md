@@ -59,8 +59,10 @@ flowchart LR
 ```
 
 - **Front desk** greets the caller, answers questions from `clinic.yaml` and routes everything else.
-- **Booking** offers two real slots and books, moves or cancels through the API. It never says something was saved until the API confirms it.
+- **Booking** offers up to two available slots and books, moves or cancels through the API. It never says something was saved until the API confirms it.
+- **Appointment pricing** comes from `doctor_notes.appointment_fee` in `clinic.yaml`. The fictional clinic charges $150 at the visit. Procedure fees need separate confirmation from staff.
 - **Escalation** handles anything clinical with fixed wording: no advice, emergency instructions, then a callback. No language model writes its replies.
+- **Callback scheduling** saves a request, checks the doctor's calendar and asks the caller to choose an opening. The callback summary links to the same appointment in Today. The seeded Elena follow-up is a separate fictional reservation, outside the original measured call.
 - The **API** owns every rule and every credential. Retrying a booking with the same request ID cannot book twice.
 - The **dashboard** shows Today, Calls, Callbacks and Test call, and refreshes every three seconds.
 

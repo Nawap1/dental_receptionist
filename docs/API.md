@@ -14,8 +14,9 @@ Every protected route uses `Authorization: Bearer <API_TOKEN>`. Request bodies a
 | POST `/api/appointments` | `{request_id: UUID, phone, name, reason, start: RFC3339}` | `{id, phone, name, reason, start, end, status}` |
 | PATCH `/api/appointments/{id}` | `{phone, start: RFC3339}` | Updated appointment |
 | DELETE `/api/appointments/{id}` | `{phone}` | Cancelled appointment |
-| GET `/api/callbacks` | None | Open callback rows |
-| POST `/api/callbacks` | `{request_id: UUID, name, phone, reason, transcript}` | Callback with `id`, `status`, `created_at` |
+| GET `/api/callbacks` | None | Open requests with `scheduled` (Calendar appointment or null) and `calendar_checked` |
+| POST `/api/callbacks` | `{request_id: UUID, name, phone, reason, transcript}` | Saved callback with `id`, `status`, `created_at` and up to two open `slots` on the next available day within a week |
+| POST `/api/callbacks/{id}/schedule` | `{phone, start: RFC3339}` | Doctor callback appointment after the caller chooses a slot |
 | PATCH `/api/callbacks/{id}` | `{status: "done"}` | Updated callback |
 | GET `/api/status` | None | `{mode: "demo"\|"live", simulator: bool}`; the dashboard's only source for demo labels |
 | GET `/api/demo/scenarios` | None | Scripted callers. Demo mode only, 404 otherwise |
@@ -28,6 +29,7 @@ Booking uses the request UUID as the Calendar event ID. Reuse the same body and 
 
 Google response contents and credentials are excluded from error messages. Sheets writes use `RAW`, so caller-provided text cannot execute spreadsheet formulas. Access logging is disabled in the startup command to keep caller-phone query strings out of logs.
 
+The callback request remains open until staff mark it done. Asking for a callback saves the reason and transcript first. Only a separate, explicit time choice creates an event. The API checks the caller, rechecks availability and uses one stable event ID per callback. Calendar and its appointment mirror contain the label “Doctor callback” without the clinical concern. The callback list reads the scheduled time from Calendar, so moves and cancellations are reflected there. If Calendar is unavailable, the request remains visible without a confirmed time.
 
 A date outside the supported calendar range returns 422. `POST /api/traces` returns 409 when the trace's `origin` does not match the API's mode, so demo and measured calls can never share a store.
 

@@ -41,6 +41,22 @@ test("latency figures use tabular numerals", async ({ page, request }) => {
     expect(await page.locator(selector).first().evaluate(node => getComputedStyle(node).fontVariantNumeric)).toBe("tabular-nums");
 });
 
+test("a callback summary links to the same appointment in the doctor's calendar", async ({ page }) => {
+  await page.goto("/callbacks");
+  const row = page.getByTestId(/^callback-/).filter({ hasText: "Elena Petrova" }).first();
+  await expect(row.getByRole("heading", { name: "Summary" })).toBeVisible();
+  await expect(row.locator(".callback-summary")).toContainText("toothache");
+  const opening = row.getByRole("link", { name: /Dr. Shah/ });
+  const id = (await opening.getAttribute("href"))!.split("#")[1];
+  expect(id).toMatch(/^appointment-/);
+  await opening.click();
+  const event = page.getByTestId(id);
+  await expect(event).toContainText("Elena Petrova");
+  await expect(event).toContainText("Doctor callback");
+  await expect(event).toHaveAttribute("id", id);
+  expect(page.url()).toContain(`#${id}`);
+});
+
 test("a closed day explains itself and links to the next appointments", async ({ page }) => {
   let saturday = nextDay(dayKey(new Date(), timezone));
   while (weekday(saturday) !== "Saturday") saturday = nextDay(saturday);

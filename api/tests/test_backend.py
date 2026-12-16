@@ -37,9 +37,10 @@ class FakeGoogle:
     def event(self, event_id):
         return deepcopy(self.events.get(event_id))
 
-    def events_between(self, start, end):
+    def events_between(self, start, end, *, callbacks_only=False):
         return [deepcopy(e) for e in self.events.values()
                 if e.get("status") != "cancelled"
+                and (not callbacks_only or e["extendedProperties"]["private"].get("clinicline_callback") == "true")
                 and datetime.fromisoformat(e["start"]["dateTime"]) < end
                 and datetime.fromisoformat(e["end"]["dateTime"]) > start]
 
@@ -282,3 +283,69 @@ def test_booking_at_the_calendar_limit_is_rejected_not_crashed(setup):
     for start in ("0001-01-01T00:00:00+14:00", "9999-12-31T23:30:00-12:00"):
         assert client.post("/api/appointments", json=booking(start=start)).status_code == 422
     assert not store.events and not store.tables["patients"]
+
+
+def callback_request():
+    return {"request_id": str(uuid4()), "name": "Elena Petrova", "phone": "+15555550123",
+            "reason": "I have a toothache.", "transcript": "Caller: please call me."}
+
+
+def test_callback_offers_real_free_times_then_books_once_in_calendar_queue_and_schedule(setup):
+    client, store = setup
+    body = callback_request()
+    store.extra_busy = [(NOW.replace(hour=9), NOW.replace(hour=9, minute=30))]
+    callback = client.post("/api/callbacks", json=body).json()
+    assert [s["start"][11:16] for s in callback["slots"]] == ["09:30", "10:00"]
+    assert not store.events  # A request is not consent to a time.
+    path = f"/api/callbacks/{callback['id']}/schedule"
+    selected = {"phone": body["phone"], "start": callback["slots"][0]["start"]}
+    assert client.post(path, json={**selected, "phone": "+15555550124"}).status_code == 404
+    assert not store.events
+    event = client.post(path, json=selected).json()
+    assert event["start"] == selected["start"] and event["reason"] == "Doctor callback"
+    assert client.post(path, json=selected).json() == event
+    assert client.post(path, json={**selected, "start": callback["slots"][1]["start"]}).status_code == 409
+    assert len(store.events) == len(store.tables["appointments"]) == 1
+    assert "toothache" not in str(store.events)
+    assert client.get("/api/callbacks").json()[0]["scheduled"] == event
+    assert client.get("/api/appointments", params={"date": NOW.date().isoformat()}).json() == [event]
+    # A calendar change is reflected in the callback queue too.
+    changed = {**selected, "start": callback["slots"][1]["start"]}
+    assert client.patch(f"/api/appointments/{event['id']}", json=changed).status_code == 200
+    assert client.get("/api/callbacks").json()[0]["scheduled"]["start"] == changed["start"]
+    assert client.request("DELETE", f"/api/appointments/{event['id']}", json={"phone": body["phone"]}).status_code == 200
+    assert client.get("/api/callbacks").json()[0]["scheduled"] is None
+
+
+def test_callback_race_and_calendar_outage_keep_the_request_open(setup):
+    from services.google import GoogleError
+    client, store = setup
+    body = callback_request()
+    callback = client.post("/api/callbacks", json=body).json()
+    path = f"/api/callbacks/{callback['id']}/schedule"
+    first = callback["slots"][0]
+    store.extra_busy = [(datetime.fromisoformat(first["start"]), datetime.fromisoformat(first["end"]))]
+    assert client.post(path, json={"phone": body["phone"], "start": first["start"]}).status_code == 409
+    assert not store.events
+
+    def offline(*args, **kwargs):
+        raise GoogleError(503)
+    store.busy = store.events_between = offline
+    assert client.post("/api/callbacks", json=body).json()["slots"] == []
+    queued = client.get("/api/callbacks").json()
+    assert len(queued) == 1 and queued[0]["calendar_checked"] is False
+    assert queued[0]["status"] == "open" and queued[0]["scheduled"] is None
+
+
+def test_callback_calendar_write_retry_repairs_sheet_without_duplicates(setup):
+    client, store = setup
+    body = callback_request()
+    callback = client.post("/api/callbacks", json=body).json()
+    path = f"/api/callbacks/{callback['id']}/schedule"
+    selected = {"phone": body["phone"], "start": callback["slots"][0]["start"]}
+    store.fail_mirror = True
+    first = client.post(path, json=selected)
+    assert first.status_code == 503 and first.json()["detail"]["calendar_committed"]
+    store.fail_mirror = False
+    assert client.post(path, json=selected).status_code == 200
+    assert len(store.events) == len(store.tables["appointments"]) == 1

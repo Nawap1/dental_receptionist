@@ -36,12 +36,12 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       const open = weekday(date).toLowerCase() in clinic.hours;
       return <section className="day-sheet" key={date} aria-labelledby={`day-${index}`}>
         <header className="day-heading"><h3 id={`day-${index}`}>{dateLabel(date)}</h3><span>{date === today ? "Today, " : date === nextDay(today) ? "Tomorrow, " : ""}{items.length || open ? `${items.length} appointment${items.length !== 1 ? "s" : ""}` : "closed"}</span></header>
-        {items.length ? <ol className="appointment-list">{items.map(item => <li key={item.id} data-testid={`appointment-${item.id}`}>
+        {items.length ? <ol className="appointment-list">{items.map(item => <li key={item.id} id={`appointment-${item.id}`} data-testid={`appointment-${item.id}`}>
           <div className="appointment-time"><time dateTime={item.start}>{time(item.start, clinic.timezone)}</time><span>{time(item.end, clinic.timezone)}</span></div>
           <div className="appointment-person"><h4>{item.name || "Reserved appointment"}</h4><p>{item.reason || "No reason recorded"}</p><span>{item.phone}</span></div>
         </li>)}</ol> : <EmptyState title={open ? "No appointments yet" : `Closed on ${weekday(date)}s`} action={nextDate && <ButtonLink variant="outline" href={`/?date=${nextDate}`}>Go to {dateLabel(nextDate)}</ButtonLink>}>{open ? "A booking made by the receptionist appears here within seconds." : "The receptionist still answers calls and books the next open day."}</EmptyState>}
       </section>;
     })}</div>
-    <p className="page-note">Appointments are read from the clinic calendar. This view refreshes automatically.</p>
+    <p className="page-note">Appointments are read from {clinic.doctor ? `${clinic.doctor}’s` : "the clinic"} calendar. This view refreshes automatically.</p>
   </>;
 }

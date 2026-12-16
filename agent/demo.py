@@ -150,6 +150,14 @@ async def extract(_, text, properties):
     said = text.lower()
     if "escalate" in properties:
         return {"escalate": text == UNCLEAR}
+    if "selection" in properties:
+        for key, pattern in (("goodbye", r"goodbye|that's all"), ("skip", r"^no\b|skip|neither"),
+                             ("first", r"^(?:please book )?(?:the )?first(?: one)?(?:,? please)?[.!]?$"),
+                             ("second", r"^(?:please book )?(?:the )?second(?: one)?(?:,? please)?[.!]?$"),
+                             ("yes", r"^yes[.!]?$")):
+            if re.search(pattern, said):
+                return {"selection": key}
+        return {"selection": "unclear"}
     for intent, words in (("goodbye", r"goodbye|that's all"), ("decline", r"^no\b|never mind"), ("transfer", r"transfer|put me through"),
                           ("callback", r"call\w* (me )?back"), ("affirm", r"\byes\b|please|okay")):
         if re.search(words, said):
@@ -182,7 +190,7 @@ class DemoLLM(llm.LLM):
         faq = self.clinic["faq"]
         if re.search(r"goodbye|that's all|\bbye\b", said):
             return "finish_call", {}
-        if re.search(r"book|appointment|reschedul|cancel|cleaning", said):
+        if re.search(r"book|appointment|reschedul|cancel|cleaning|tomorrow afternoon", said):
             return "scheduling", {}
         if name := re.search(r"my name is ([a-z' -]+)", said):
             return "identify", {"name": name[1].strip().title()}
@@ -196,8 +204,10 @@ class DemoLLM(llm.LLM):
         if result is not None and last.name == "availability" and result["ok"]:
             slots = result["data"]["slots"]
             asked = date.fromisoformat(calls[last.call_id]["date"])
-            if len(slots) == 2:
+            if slots:
                 times = [datetime.fromisoformat(s["start"]) for s in slots]
+                if len(times) == 1:
+                    return f"On {times[0]:%A, %B} {times[0].day}, I have {spoken(times[0])}. Would you like that time?"
                 return (f"On {times[0]:%A, %B} {times[0].day}, I have {spoken(times[0])} or {spoken(times[1])}. Which would you prefer?")
             if (asked - self.today()).days < 10:  # Closed or full: try the following day.
                 return "availability", {"date": (asked + timedelta(days=1)).isoformat(), "window": "afternoon"}
@@ -207,8 +217,11 @@ class DemoLLM(llm.LLM):
         offered = next((read(i.output) for i in reversed(items) if i.type == "function_call_output" and i.name == "availability"), None)
         if re.search(r"never mind|goodbye|that's all|^no\b", said):
             return "frontdesk", {}
-        if offered and offered["ok"] and (choice := re.search(r"first|second", said)):
-            slot = offered["data"]["slots"][0 if choice[0] == "first" else 1]
+        if offered and offered["ok"] and (choice := re.fullmatch(r"(?:the )?(first|second|yes)(?: one)?(?:,? please)?[.!]?", said)):
+            slots = offered["data"]["slots"]
+            if not slots or (choice[1] == "second" and len(slots) < 2) or (choice[1] == "yes" and len(slots) > 1):
+                return "Please choose an available time."
+            slot = slots[0 if choice[1] != "second" else 1]
             return "book", {"start": slot["start"], "reason": "Cleaning"}
         return "availability", {"date": (self.today() + timedelta(days=1)).isoformat(), "window": "afternoon"}
 

@@ -126,3 +126,12 @@ def test_availability_json_rejects_unknown_fields():
                     headers={"Authorization": "Bearer test-token"}) as client:
         assert client.post("/api/availability", json={"date": "2030-01-03", "window": "afternoon"}).status_code == 200
         assert client.post("/api/availability", json={"date": "2030-01-03", "typo": True}).status_code == 422
+
+
+def test_callback_queue_reads_only_callback_events_from_google():
+    def handle(request):
+        assert request.url.path.endswith("/events")
+        assert request.url.params["privateExtendedProperty"] == "clinicline_callback=true"
+        return httpx.Response(200, json={"items": [{"id": "callback"}]})
+    now = datetime.now(timezone.utc)
+    assert store_for(handle).events_between(now, now, callbacks_only=True) == [{"id": "callback"}]

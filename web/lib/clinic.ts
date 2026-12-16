@@ -7,7 +7,7 @@ import { cache } from "react";
 
 const config = parse(readFileSync(process.env.CLINIC_CONFIG || path.resolve(process.cwd(), "../clinic.yaml"), "utf8"));
 if (typeof config.name !== "string" || typeof config.timezone !== "string") throw new Error("Clinic configuration is incomplete");
-export const clinic: { name: string; timezone: string; hours: Record<string, unknown> } = config;
+export const clinic: { name: string; doctor?: string; timezone: string; hours: Record<string, unknown> } = config;
 
 export async function api<T>(resource: string, init?: RequestInit): Promise<T> {
   if (!process.env.API_TOKEN) throw new Error("Clinic connection is not configured");
@@ -37,7 +37,10 @@ export type SimulatedCall = {
   error: string | null; events: { at: number; speaker: string; text: string }[]; trace_id: string | null;
 };
 export type Appointment = { id: string; phone: string; name: string; reason: string; start: string; end: string; status: string };
-export type Callback = { id: string; name: string; phone: string; reason: string; transcript: string; created_at: string };
+export type Callback = {
+  id: string; name: string; phone: string; reason: string; transcript: string; created_at: string;
+  scheduled: Appointment | null; calendar_checked: boolean;
+};
 export type Call = {
   id: string; source: "sip" | "browser"; origin: "live" | "sample" | "simulated"; caller_phone: string; started_at: string; ended_at: string | null;
   outcome: string | null; estimated_cost_usd: number | null; duration_seconds: number | null;

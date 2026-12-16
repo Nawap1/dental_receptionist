@@ -2,6 +2,7 @@ import hashlib
 import json
 from datetime import datetime, timedelta
 from threading import RLock
+from uuid import NAMESPACE_URL, uuid5
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
@@ -59,7 +60,7 @@ class Clinic:
             raise HTTPException(503, {"message": "Calendar saved; Sheet mirror pending. Retry the same request.",
                                       "calendar_committed": True, "event_id": row["id"]}) from None
 
-    def book(self, body: Booking):
+    def book(self, body: Booking, *, callback_id=None):
         with self.lock:
             event_id = body.request_id.hex
             old = self.store.event(event_id)
@@ -74,13 +75,16 @@ class Clinic:
             if slot not in self.availability(body.start.astimezone(self.tz).date())["slots"]:
                 raise HTTPException(409, "That slot is no longer available")
             self.save_patient(Patient(name=body.name, phone=body.phone))
-            event = {"id": event_id, "summary": f"Appointment: {body.name}",
+            title = "Doctor callback" if callback_id else "Appointment"
+            event = {"id": event_id, "summary": f"{title}: {body.name}",
                      "description": f"Phone: {body.phone}\nReason: {body.reason}\nClinicLine portfolio demo",
                      "start": {"dateTime": slot["start"], "timeZone": self.config["timezone"]},
                      "end": {"dateTime": slot["end"], "timeZone": self.config["timezone"]},
                      "reminders": {"useDefault": False, "overrides": [{"method": "popup", "minutes": 30}]},
                      "extendedProperties": {"private": {"clinicline": "true", "phone": body.phone,
                          "name": body.name, "reason": body.reason, "request_hash": self.fingerprint(body), "clinicline_status": "booked"}}}
+            if callback_id:
+                event["extendedProperties"]["private"].update(callback_id=callback_id, clinicline_callback="true")
             return self.mirror(self.row(self.store.insert_event(event)))
 
     def appointments(self, day, days=2, phone=None):
@@ -142,7 +146,48 @@ class Clinic:
             return self.mirror({**row, "status": "cancelled"})
 
     def callbacks(self):
-        return [r for r in self.store.rows("callbacks") if r["status"] == "open"]
+        rows = [r for r in self.store.rows("callbacks") if r["status"] == "open"]
+        if not rows:
+            return []
+        # Use the Calendar source of truth, including moves and cancellations.
+        # The original callbacks Sheet schema stays valid.
+        scheduled, checked = {}, True
+        try:
+            start = min(datetime.fromisoformat(r["created_at"]) for r in rows)
+            for event in self.store.events_between(start, self.now() + timedelta(days=366), callbacks_only=True):
+                p = event.get("extendedProperties", {}).get("private", {})
+                if event.get("status") != "cancelled" and p.get("clinicline") == "true" and p.get("callback_id"):
+                    scheduled[(p["callback_id"], p["phone"])] = self.row(event)
+        except GoogleError:
+            checked = False  # A calendar outage must not hide the queue.
+        return [{**r, "scheduled": scheduled.get((r["id"], r["phone"])), "calendar_checked": checked} for r in rows]
+
+    def callback_offer(self, body: Callback):
+        # The request is durable even if the caller declines a time or hangs up.
+        row = self.callback(body)
+        if row["status"] != "open":
+            raise HTTPException(409, "Callback already completed")
+        now, slots = self.now(), []
+        try:
+            busy = self.store.busy(now, day_bounds(self.config, now.date() + timedelta(days=7))[0])
+            for offset in range(7):
+                slots = available_slots(self.config, now.date() + timedelta(days=offset), "any", busy, now)
+                if slots:
+                    break
+        except GoogleError:
+            pass  # Keep the request. Never offer a time without a successful check.
+        return {**row, "slots": slots[:2]}
+
+    def schedule_callback(self, callback_id, body):
+        with self.lock:
+            row = next((r for r in self.store.rows("callbacks") if r["id"] == callback_id
+                        and r["phone"] == body.phone and r["status"] == "open"), None)
+            if not row:
+                raise HTTPException(404, "Open callback not found for this caller")
+            # One retry-safe Calendar event per request. Clinical text stays out of Calendar.
+            booking = Booking(request_id=uuid5(NAMESPACE_URL, "clinicline:callback:" + callback_id),
+                              phone=row["phone"], name=row["name"], reason="Doctor callback", start=body.start)
+            return self.book(booking, callback_id=callback_id)
 
     def callback(self, body: Callback):
         with self.lock:

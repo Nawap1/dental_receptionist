@@ -124,6 +124,7 @@ body:has([data-pending]) .page { animation: disappear .01s .2s both; }
 .day-heading > span { font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
 .appointment-list li { display: flex; gap: 20px; padding: 15px 22px; border-bottom: 1px solid var(--line); }
 .appointment-list li:last-child { border-bottom: 0; }
+.appointment-list li:target { background: var(--secondary); scroll-margin: 72px; }
 .appointment-time { width: 72px; flex-shrink: 0; font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 .appointment-time > span { display: block; color: var(--muted-foreground); font-size: 12px; font-weight: 400; }
 .appointment-person { min-width: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
@@ -207,6 +208,11 @@ body:has([data-pending]) .page { animation: disappear .01s .2s both; }
 .callback-list > li { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; padding: 20px 22px; }
 .callback-list > li + li { border-top: 1px solid var(--line); }
 .callback-main { min-width: 0; }
+.callback-summary { border-left: 2px solid var(--border); padding-left: 14px; overflow-wrap: anywhere; max-width: 66ch; }
+.callback-summary h3, .callback-status { color: var(--muted-foreground); font-size: 13px; }
+.callback-summary a { display: inline-flex; gap: 7px; align-items: center; margin-top: 5px; color: var(--primary); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.callback-summary a:hover { text-decoration: underline; }
+.callback-summary svg { flex-shrink: 0; }
 .callback-phone { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 1px 0 9px; font-size: 13px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .callback-phone a { color: var(--primary); font-weight: 600; }
 .callback-main > p, .callback-main details { overflow-wrap: anywhere; }
