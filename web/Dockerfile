@@ -1,7 +1,7 @@
 FROM node:22-alpine AS build
 RUN npm install --global pnpm@11.19.0
 WORKDIR /app/web
-COPY web/package.json web/pnpm-lock.yaml ./
+COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY clinic.yaml /app/clinic.yaml
 COPY web ./
