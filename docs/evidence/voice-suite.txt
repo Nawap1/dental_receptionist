@@ -82,12 +82,12 @@ Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
   "estimated_cost_usd": 0.0001796,
   "audio_bytes_received": 1015680
 }
-faq WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav
+faq WAV call passed; received audio: <repo>/.data/faq-response.wav
 .Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
 Agent: Welcome back, Voice.
 Agent: I found two afternoon slots on Monday, September 21: 1:00–1:30 PM or 1:30–2:00 PM. Which would you prefer?
 Agent: Your appointment is booked for Monday, September 21 at 01:00 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?
-warning: `VIRTUAL_ENV=.venv` does not match the project environment path `/Users/nawap/Desktop/Projects/dental_receptionist/api/.venv` and will be ignored; use `--active` to target the active environment instead
+warning: `VIRTUAL_ENV=.venv` does not match the project environment path `<repo>/api/.venv` and will be ignored; use `--active` to target the active environment instead
 Real Google voice proof: Calendar event and Sheet appointment match: 297356f2534a4894a26ff13c221041ab
 {
   "call_id": "fbc7441d-ef06-4a40-8c89-63e1bf7aa5a5",
@@ -291,12 +291,12 @@ Real Google voice proof: Calendar event and Sheet appointment match: 297356f2534
   "estimated_cost_usd": 0.0013210000000000001,
   "audio_bytes_received": 2587200
 }
-booking WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/booking-response.wav
+booking WAV call passed; received audio: <repo>/.data/booking-response.wav
 .Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
 Agent: Welcome back, Voice.
 Agent: I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?
 Agent: I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?
-warning: `VIRTUAL_ENV=.venv` does not match the project environment path `/Users/nawap/Desktop/Projects/dental_receptionist/api/.venv` and will be ignored; use `--active` to target the active environment instead
+warning: `VIRTUAL_ENV=.venv` does not match the project environment path `<repo>/api/.venv` and will be ignored; use `--active` to target the active environment instead
 Real Google voice proof: callback row contains recognized clinical turn and refusal: 5ec94fa8322546b48ebe26f572303a3e
 {
   "call_id": "de6f0c71-2a44-49c1-85f5-b8c061c44a4c",
@@ -428,7 +428,7 @@ Real Google voice proof: callback row contains recognized clinical turn and refu
   "estimated_cost_usd": 4.6e-05,
   "audio_bytes_received": 2351520
 }
-escalation WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/escalation-response.wav
+escalation WAV call passed; received audio: <repo>/.data/escalation-response.wav
 .Agent: Thanks for calling Bright Smile
 Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
 {
@@ -533,7 +533,7 @@ Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
   "estimated_cost_usd": 0.00017439999999999998,
   "audio_bytes_received": 504000
 }
-interruption WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/interruption-response.wav
+interruption WAV call passed; received audio: <repo>/.data/interruption-response.wav
 ..........Real local RTC audio: 48000 PCM bytes received
 .
 14 passed in 166.83s (0:02:46)

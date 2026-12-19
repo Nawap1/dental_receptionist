@@ -1,2 +1,2 @@
 Real Azure TTS -> WAV -> STT passed: What are your hours?
-Synthetic FAQ audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq.wav
+Synthetic FAQ audio: <repo>/.data/faq.wav

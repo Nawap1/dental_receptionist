@@ -66,12 +66,12 @@ Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
   ],
   "audio_bytes_received": 973920
 }
-faq WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav
+faq WAV call passed; received audio: <repo>/.data/faq-response.wav
 .Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
 Agent: Welcome back, Voice.
 Agent: I found two afternoon slots on Monday, September 21: 12:30–1:00 PM or 1:00–1:30 PM. Which would you prefer?
 Agent: Your appointment is booked for Monday, September 21 at 12:30 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?
-warning: `VIRTUAL_ENV=.venv` does not match the project environment path `/Users/nawap/Desktop/Projects/dental_receptionist/api/.venv` and will be ignored; use `--active` to target the active environment instead
+warning: `VIRTUAL_ENV=.venv` does not match the project environment path `<repo>/api/.venv` and will be ignored; use `--active` to target the active environment instead
 Real Google voice proof: Calendar event and Sheet appointment match: db131a54d53848f89798f0e07b070bd2
 {
   "call_id": "fd6ce103-62f2-42c3-954b-48e9c0b75641",
@@ -259,12 +259,12 @@ Real Google voice proof: Calendar event and Sheet appointment match: db131a54d53
   ],
   "audio_bytes_received": 2611200
 }
-booking WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/booking-response.wav
+booking WAV call passed; received audio: <repo>/.data/booking-response.wav
 .Agent: Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
 Agent: Welcome back, Voice.
 Agent: I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?
 Agent: I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?
-warning: `VIRTUAL_ENV=.venv` does not match the project environment path `/Users/nawap/Desktop/Projects/dental_receptionist/api/.venv` and will be ignored; use `--active` to target the active environment instead
+warning: `VIRTUAL_ENV=.venv` does not match the project environment path `<repo>/api/.venv` and will be ignored; use `--active` to target the active environment instead
 Real Google voice proof: callback row contains recognized clinical turn and refusal: 2e454409259e42568ee2d3fb520f04df
 {
   "call_id": "f284c6f7-e3f5-409f-b270-73fd9d5fffbc",
@@ -380,7 +380,7 @@ Real Google voice proof: callback row contains recognized clinical turn and refu
   ],
   "audio_bytes_received": 2311680
 }
-escalation WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/escalation-response.wav
+escalation WAV call passed; received audio: <repo>/.data/escalation-response.wav
 ......Real local RTC audio: 48000 PCM bytes received
 .
 9 passed in 150.35s (0:02:30)

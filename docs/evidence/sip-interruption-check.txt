@@ -115,6 +115,6 @@ Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
   "estimated_cost_usd": 0.00017439999999999998,
   "audio_bytes_received": 558240
 }
-interruption WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/interruption-response.wav
+interruption WAV call passed; received audio: <repo>/.data/interruption-response.wav
 .
 1 passed in 17.33s

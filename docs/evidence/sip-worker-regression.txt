@@ -71,7 +71,7 @@ Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
   "estimated_cost_usd": 0.0001784,
   "audio_bytes_received": 1013760
 }
-faq WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav
+faq WAV call passed; received audio: <repo>/.data/faq-response.wav
 .Agent: Welcome back, Voice. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
 Agent: I found two afternoon openings on Monday, September 21: 1:30 to 2:00 PM or 2:00 to 2:30 PM. Which would you prefer?
 Agent: Your appointment is booked for Monday, September 21 at 01:30 PM, Nepal time. The reminder is on the clinic calendar. Is there anything else I can help with?
@@ -268,7 +268,7 @@ Real Google voice proof: Calendar event and Sheet appointment match: 3b7330c9519
   "estimated_cost_usd": 0.001411,
   "audio_bytes_received": 2671200
 }
-booking WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/booking-response.wav
+booking WAV call passed; received audio: <repo>/.data/booking-response.wav
 .Agent: Welcome back, Voice. Thanks for calling Bright Smile Dental, this is the after-hours assistant. How can I help?
 Agent: I cannot give medical advice. If you think this is a medical emergency, contact your local emergency services now. Do not wait for a callback. This is a browser demo, so a transfer can only be simulated. Would you like me to record a callback request for the doctor?
 Agent: I have recorded your callback request for the doctor. This demo does not guarantee when a doctor will call. Is there anything else I can help with?
@@ -393,7 +393,7 @@ Real Google voice proof: callback row contains recognized clinical turn and refu
   "estimated_cost_usd": 4.86e-05,
   "audio_bytes_received": 2340480
 }
-escalation WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/escalation-response.wav
+escalation WAV call passed; received audio: <repo>/.data/escalation-response.wav
 .Agent: Welcome back, Voice. Thanks
 Agent: Our demo clinic is open Monday through Friday, 9 AM to 5 PM, Nepal time.
 F................Real local RTC audio: 48000 PCM bytes received

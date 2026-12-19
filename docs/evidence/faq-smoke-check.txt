@@ -39,4 +39,4 @@
   ],
   "audio_bytes_received": 864960
 }
-FAQ WAV call passed; received audio: /Users/nawap/Desktop/Projects/dental_receptionist/.data/faq-response.wav
+FAQ WAV call passed; received audio: <repo>/.data/faq-response.wav
